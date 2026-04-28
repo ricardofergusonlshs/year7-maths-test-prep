@@ -1,13 +1,259 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Year 7 End-of-Year Maths Test Prep</title>
-  <link rel="stylesheet" href="styles.css" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Math Arena Live</title>
+  <style>
+    :root {
+      --red:#e21b3c; --blue:#1368ce; --yellow:#d89e00; --green:#26890c;
+      --dark:#111827; --purple:#581c87; --light:#f8fafc;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin:0; min-height:100vh; font-family:Arial, sans-serif; color:white; padding:18px;
+      background: radial-gradient(circle at top left, rgba(6,182,212,.35), transparent 30%),
+                  radial-gradient(circle at bottom right, rgba(219,39,119,.35), transparent 30%),
+                  linear-gradient(135deg,#111827,#312e81 55%,#581c87);
+    }
+    .app { width:min(1120px,100%); margin:0 auto; }
+    .card { background:white; color:var(--dark); border-radius:28px; padding:28px; box-shadow:0 24px 70px rgba(0,0,0,.35); }
+    .hidden { display:none !important; }
+    .center { text-align:center; }
+    .hero-title { font-size:clamp(38px,6vw,72px); margin:0 0 10px; background:linear-gradient(90deg,#2563eb,#db2777,#f59e0b); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .small { color:#6b7280; font-size:14px; }
+    .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:22px; }
+    @media(max-width:760px){ .grid{grid-template-columns:1fr;} }
+    label { display:block; text-align:left; font-weight:800; margin-bottom:6px; }
+    input, select, textarea { width:100%; padding:13px 14px; border-radius:14px; border:1px solid #d1d5db; font-size:16px; }
+    textarea { min-height:70px; margin:8px 0 14px; }
+    button { width:100%; padding:16px 18px; border:none; border-radius:18px; background:#2563eb; color:white; font-size:18px; font-weight:900; cursor:pointer; transition:transform .15s ease, filter .15s ease; }
+    button:hover { transform:translateY(-2px) scale(1.01); filter:brightness(1.06); }
+    button:disabled { opacity:.75; cursor:not-allowed; transform:none; }
+    .stage { color:white; }
+    .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; font-weight:900; }
+    .top-pill { background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.2); padding:10px 14px; border-radius:999px; backdrop-filter:blur(10px); }
+    .progress-wrap { height:16px; background:rgba(255,255,255,.24); border-radius:999px; overflow:hidden; margin:8px 0 18px; }
+    .progress-bar { height:100%; width:0%; background:linear-gradient(90deg,#06b6d4,#22c55e,#f59e0b); transition:width .25s ease; }
+    .question-card { background:white; color:var(--dark); border-radius:28px; padding:26px; box-shadow:0 24px 70px rgba(0,0,0,.35); margin-bottom:18px; text-align:center; }
+    .timer-bubble { width:86px; height:86px; border-radius:50%; background:#111827; color:white; display:grid; place-items:center; font-size:24px; font-weight:900; margin:0 auto 14px; box-shadow:0 14px 30px rgba(0,0,0,.28); }
+    .pill-row { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:14px 0; }
+    .pill { background:#f3f4f6; color:#111827; padding:9px 12px; border-radius:999px; font-weight:900; display:inline-block; }
+    .question { font-size:clamp(28px,4.8vw,58px); line-height:1.12; min-height:90px; display:flex; align-items:center; justify-content:center; margin:18px 0 8px; }
+    .answer-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    @media(max-width:760px){ .answer-grid{grid-template-columns:1fr;} }
+    .answer-btn { min-height:112px; font-size:clamp(20px,3vw,34px); text-align:left; display:flex; align-items:center; gap:14px; padding:20px; }
+    .shape { font-size:38px; }
+    .answer-0{background:var(--red);} .answer-1{background:var(--blue);} .answer-2{background:var(--yellow);} .answer-3{background:var(--green);} .correct{background:#16a34a!important;} .wrong{background:#dc2626!important;}
+    .feedback { min-height:34px; font-size:22px; font-weight:900; margin-top:14px; }
+    .band-GDS-plus{background:#15803d;color:white;} .band-GDS{background:#22c55e;color:white;} .band-EXS-plus{background:#1d4ed8;color:white;} .band-EXS{background:#3b82f6;color:white;} .band-WTS-plus{background:#f59e0b;color:white;} .band-WTS{background:#f97316;color:white;} .band-N{background:#dc2626;color:white;}
+    .reflection-box { text-align:left; margin-top:20px; }
+    .countdown-overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.78); color:white; font-size:120px; font-weight:900; z-index:20; }
+    .toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:#111827; color:white; padding:14px 18px; border-radius:999px; box-shadow:0 14px 34px rgba(0,0,0,.35); font-weight:900; z-index:10; max-width:90%; text-align:center; }
+    .leaderboard-box { margin-top:24px; background:#111827; color:white; border-radius:24px; padding:20px; text-align:left; }
+    .leader-row { display:grid; grid-template-columns:42px 1fr auto; gap:12px; align-items:center; background:rgba(255,255,255,.1); border-radius:16px; padding:12px; margin:10px 0; }
+    .rank { width:34px; height:34px; display:grid; place-items:center; border-radius:50%; background:#f59e0b; color:#111827; font-weight:900; }
+    .review-box { margin-top:24px; background:var(--light); color:#111827; border-radius:24px; padding:20px; text-align:left; }
+    .review-item { border:1px solid #e5e7eb; border-radius:16px; padding:14px; margin:12px 0; background:white; }
+    .difficulty-pill { background:#111827; color:white; }
+    .teacher-panel { margin-top:18px; background:#f8fafc; border-radius:20px; padding:16px; text-align:left; }
+    .mini-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-top:12px; }
+    @media(max-width:760px){ .mini-metrics{grid-template-columns:repeat(2,minmax(0,1fr));} }
+    .metric { background:white; border:1px solid #e5e7eb; border-radius:14px; padding:12px; text-align:center; }
+    .metric strong { display:block; font-size:24px; }
+    .status-box { margin-top:14px; padding:12px; border-radius:14px; background:#eff6ff; color:#1e3a8a; text-align:left; font-weight:700; word-break:break-word; }
+  </style>
 </head>
 <body>
-  <div id="app"></div>
-  <script src="app.js"></script>
+  <main class="app">
+    <section id="setupScreen" class="card center">
+      <h1 class="hero-title">Math Arena Live</h1>
+      <p class="small"><strong>How to play:</strong><br>Enter your name and class, choose your topic, answer quickly, build your streak, and try to reach the highest band.</p>
+      <div class="grid">
+        <div><label for="studentName">Student name</label><input id="studentName" type="text" placeholder="e.g. Alex Smith" /></div>
+        <div><label for="studentClass">Class</label><input id="studentClass" type="text" placeholder="e.g. 7A" /></div>
+        <div><label for="topicSelect">Topic</label><select id="topicSelect"><option value="exam">Exam practice</option><option value="mixed">Mixed topics</option><option value="number">Number</option><option value="fractions">Fractions, decimals & percentages</option><option value="algebra">Algebra</option><option value="geometry">Geometry</option><option value="measurement">Measurement</option><option value="ratio">Ratio</option><option value="statistics">Statistics</option></select></div>
+        <div><label for="modeSelect">Mode</label><select id="modeSelect"><option value="learn">Self-paced learning</option><option value="exam">Exam mode</option></select></div>
+        <div><label for="questionCount">Number of questions</label><input id="questionCount" type="number" min="1" max="720" value="15" /></div>
+        <div><label for="timeLimit">Time limit in minutes</label><input id="timeLimit" type="number" min="1" max="180" value="15" /></div>
+      </div>
+      <button id="startBtn" style="margin-top:22px;">Start Game</button>
+    </section>
+
+    <section id="quizScreen" class="stage hidden">
+      <div class="topbar"><span id="questionPosition" class="top-pill">Question 1</span><span id="topicText" class="top-pill">Topic</span><span id="trustText" class="top-pill">Trust: 100%</span></div>
+      <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
+      <div class="question-card">
+        <div id="timerText" class="timer-bubble">15:00</div>
+        <div class="pill-row"><span id="xpText" class="pill">XP: 0</span><span id="levelText" class="pill">Level: 1</span><span id="difficultyText" class="pill difficulty-pill">Difficulty: Easy</span><span id="streakText" class="pill">Streak: 0</span></div>
+        <h2 id="questionText" class="question"></h2>
+        <div id="feedback" class="feedback"></div>
+      </div>
+      <div id="answers" class="answer-grid"></div>
+    </section>
+
+    <section id="resultScreen" class="card center hidden">
+      <h1>🏁 Results</h1>
+      <div id="resultSummary"></div>
+      <p id="targetMessage" class="small"></p>
+      <div class="reflection-box"><h3>⭐ 2 Stars and a Wish</h3><label>⭐ Star 1</label><textarea id="star1" placeholder="What went well?"></textarea><label>⭐ Star 2</label><textarea id="star2" placeholder="What else went well?"></textarea><label>🌟 Wish</label><textarea id="wish" placeholder="What do you want to improve?"></textarea></div>
+      <div class="review-box"><h3>🧠 Review Mode</h3><p class="small">These are the questions to review before your next attempt.</p><div id="reviewList"></div></div>
+      <button id="saveBtn">Save Result</button>
+      <button id="restartBtn" style="margin-top:10px; background:#111827;">Start Again</button>
+      <div id="saveStatus" class="status-box hidden"></div>
+      <div class="teacher-panel"><h3>📊 Teacher Snapshot</h3><div class="mini-metrics"><div class="metric"><strong id="attemptCount">0</strong><span>Attempts</span></div><div class="metric"><strong id="classAverage">--%</strong><span>Average</span></div><div class="metric"><strong id="topBand">--</strong><span>Top Band</span></div><div class="metric"><strong id="lowTrustCount">0</strong><span>Trust Flags</span></div></div></div>
+      <div class="leaderboard-box"><h3>🛒 XP Shop</h3><div id="shop"></div></div>
+      <div class="leaderboard-box"><h3>🏆 Leaderboard</h3><div id="leaderboardList"></div></div>
+    </section>
+  </main>
+
+  <div id="countdown" class="countdown-overlay hidden">3</div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script>
+    // IMPORTANT: Power Automate HTTP POST URL.
+    const API_URL = "https://default4637e720864b4700b2707cab63af0c.30.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/850180f57da74f26ba31e9165392e2b4/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=v4Nuw4P_Z9uK1UbY3OLW226a7QfAJnIE7YI8uZP96YI";
+
+    const el = {
+      setup: document.getElementById("setupScreen"), quiz: document.getElementById("quizScreen"), result: document.getElementById("resultScreen"),
+      name: document.getElementById("studentName"), className: document.getElementById("studentClass"), topic: document.getElementById("topicSelect"), mode: document.getElementById("modeSelect"), count: document.getElementById("questionCount"), time: document.getElementById("timeLimit"),
+      start: document.getElementById("startBtn"), restart: document.getElementById("restartBtn"), save: document.getElementById("saveBtn"), countdown: document.getElementById("countdown"), toast: document.getElementById("toast"),
+      questionPosition: document.getElementById("questionPosition"), topicText: document.getElementById("topicText"), trustText: document.getElementById("trustText"), progressBar: document.getElementById("progressBar"), timerText: document.getElementById("timerText"), xpText: document.getElementById("xpText"), levelText: document.getElementById("levelText"), difficultyText: document.getElementById("difficultyText"), streakText: document.getElementById("streakText"), questionText: document.getElementById("questionText"), feedback: document.getElementById("feedback"), answers: document.getElementById("answers"),
+      resultSummary: document.getElementById("resultSummary"), targetMessage: document.getElementById("targetMessage"), star1: document.getElementById("star1"), star2: document.getElementById("star2"), wish: document.getElementById("wish"), reviewList: document.getElementById("reviewList"), saveStatus: document.getElementById("saveStatus"),
+      leaderboardList: document.getElementById("leaderboardList"), attemptCount: document.getElementById("attemptCount"), classAverage: document.getElementById("classAverage"), topBand: document.getElementById("topBand"), lowTrustCount: document.getElementById("lowTrustCount"), shop: document.getElementById("shop")
+    };
+
+    const state = { inventory: JSON.parse(localStorage.getItem("mathArenaInventory") || "[]"), quiz: [], index: 0, score: 0, xp: 0, level: 1, streak: 0, bestStreak: 0, questionHistory: [], secondsLeft: 0, totalSeconds: 0, timer: null, difficultyLevel: 1, tabSwitches: 0, copyAttempts: 0, rightClickAttempts: 0, activePowers: [], secondChanceAvailable: false, streakShieldAvailable: false, doubleXPActive: false, secondChanceUsedThisQuestion: false };
+
+    let audioCtx = null;
+    function ensureAudio(){ const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return; if(!audioCtx) audioCtx = new AC(); if(audioCtx.state === "suspended") audioCtx.resume(); }
+    function beep(freq, duration = 0.12, type = "sine"){ if(!audioCtx) return; const o = audioCtx.createOscillator(); const g = audioCtx.createGain(); o.type = type; o.frequency.value = freq; g.gain.value = 0.08; o.connect(g); g.connect(audioCtx.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration); o.stop(audioCtx.currentTime + duration); }
+    const sound = { tick:()=>beep(520,.08,"square"), go:()=>{beep(740); setTimeout(()=>beep(980),120);}, correct:()=>{beep(660); setTimeout(()=>beep(880),110);}, wrong:()=>beep(180,.25,"sawtooth"), finish:()=>{beep(523); setTimeout(()=>beep(659),110); setTimeout(()=>beep(784),220);} };
+
+    function makeQuestion(topic, text, correct, wrong, explanation, difficulty = 1, skill = "General"){ return { topic, text, correct: String(correct), wrong: wrong.map(String), explanation, difficulty, skill }; }
+    function buildQuestions(){
+      const bank = { exam: [], number: [], fractions: [], algebra: [], geometry: [], measurement: [], ratio: [], statistics: [] };
+      bank.exam = [
+        makeQuestion("Exam Practice", "How many Cayman quarters make 3 dollars?", 12, [3,25,75], "4 quarters make $1. 3 × 4 = 12."),
+        makeQuestion("Exam Practice", "Laura has 20 quarters. How many dollars is that?", "$5", ["$20","$4","$10"], "20 ÷ 4 = 5."),
+        makeQuestion("Exam Practice", "A baby weighs 7580 g. What is this in kg?", "7.58 kg", ["75.8 kg","0.758 kg","758 kg"], "Divide by 1000."),
+        makeQuestion("Exam Practice", "A snake is 762 cm long. What is this in metres?", "7.62 m", ["76.2 m","0.762 m","762 m"], "Divide by 100."),
+        makeQuestion("Exam Practice", "37 boxes each contain 27 tins. How many tins?", 999, [949,1009,888], "37 × 27 = 999."),
+        makeQuestion("Exam Practice", "50% of 820 is", 410, [82,205,420], "50% is half."),
+        makeQuestion("Exam Practice", "25% of 820 is", 205, [410,82,95], "25% is one quarter."),
+        makeQuestion("Exam Practice", "10% of 820 is", 82, [8.2,205,410], "Divide by 10."),
+        makeQuestion("Exam Practice", "A regular polygon with 10 sides is called a", "decagon", ["hexagon","octagon","pentagon"], "10 sides = decagon."),
+        makeQuestion("Exam Practice", "Simplify 4x + 3x", "7x", ["12x","x","7"], "Add like terms.")
+      ];
+      for(let i=1;i<=100;i++){
+        const a = 20+i, b = 2+(i%11); bank.number.push(makeQuestion("Number", `What is ${a} × ${b}?`, a*b, [a+b,a*b+b,a*(b-1)], `Multiply ${a} by ${b}.`, 1+(i%3), "Multiplication"));
+        const n = 1+(i%12), d = n+2+(i%9); bank.fractions.push(makeQuestion("Fractions", `What is ${n}/${d} as a decimal to 2 decimal places?`, (n/d).toFixed(2), [(n/(d+1)).toFixed(2),((n+1)/d).toFixed(2),(d/(n+1)).toFixed(2)], `Divide ${n} by ${d}.`, 1+(i%3), "Fractions to decimals"));
+        const x = 2+(i%24), c = 5+i; bank.algebra.push(makeQuestion("Algebra", `Solve: x + ${c} = ${x+c}`, x, [x+1,x-1,x+c], `Subtract ${c}.`, 1+(i%3), "Solving equations"));
+        const side = 3+i; bank.geometry.push(makeQuestion("Geometry", `Area of a square with side ${side} cm?`, `${side*side} cm²`, [`${side*4} cm²`,`${side*2} cm²`,`${side+side} cm²`], "Area = side × side.", 1+(i%3), "Area"));
+        const cm = 120+i*7; bank.measurement.push(makeQuestion("Measurement", `Convert ${cm} cm to metres.`, `${(cm/100).toFixed(2)} m`, [`${(cm/10).toFixed(2)} m`,`${cm*100} m`,`${(cm/1000).toFixed(3)} m`], "Divide by 100.", 1+(i%3), "Unit conversion"));
+        const p1 = 1+(i%5), p2 = 2+(i%7), multi = 4+(i%10), total = (p1+p2)*multi; bank.ratio.push(makeQuestion("Ratio", `${total} is shared in the ratio ${p1}:${p2}. What is the smaller share?`, Math.min(p1,p2)*multi, [Math.max(p1,p2)*multi,multi,total-multi], "Find one part, then multiply.", 1+(i%3), "Ratio sharing"));
+        const v1 = 4+i, v2 = 6+i, v3 = 8+i, v4 = 10+i, mean = ((v1+v2+v3+v4)/4).toFixed(1); bank.statistics.push(makeQuestion("Statistics", `Find the mean of ${v1}, ${v2}, ${v3}, ${v4}.`, mean, [((v1+v2+v3+v4)/3).toFixed(1),((v1+v2+v3+v4)/5).toFixed(1),String(v1+v2+v3+v4)], "Add and divide by 4.", 1+(i%3), "Mean average"));
+      }
+      return bank;
+    }
+    const questionBank = buildQuestions();
+
+    function shuffle(arr){ const copy=[...arr]; for(let i=copy.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [copy[i],copy[j]]=[copy[j],copy[i]]; } return copy; }
+    function getPool(topic){ return topic === "mixed" ? Object.values(questionBank).flat() : (questionBank[topic] || []); }
+    function formatTime(sec){ sec=Math.max(0,sec); return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`; }
+    function trustScore(){ return Math.max(0,100-state.tabSwitches*12-state.copyAttempts*8-state.rightClickAttempts*4); }
+    function getBand(p){ if(p>=95)return"GDS+"; if(p>=85)return"GDS"; if(p>=75)return"EXS+"; if(p>=65)return"EXS"; if(p>=50)return"WTS+"; if(p>=40)return"WTS"; return"N"; }
+    function bandClass(band){ return "band-" + band.replace("+","-plus"); }
+    function nextBand(band){ const order=["N","WTS","WTS+","EXS","EXS+","GDS","GDS+"]; const i=order.indexOf(band); return i < order.length-1 ? order[i+1] : "GDS+"; }
+    function toast(msg){ el.toast.textContent=msg; el.toast.classList.remove("hidden"); setTimeout(()=>el.toast.classList.add("hidden"),2200); }
+    function setStatus(msg, isError=false){ el.saveStatus.textContent=msg; el.saveStatus.style.background = isError ? "#fee2e2" : "#eff6ff"; el.saveStatus.style.color = isError ? "#991b1b" : "#1e3a8a"; el.saveStatus.classList.remove("hidden"); }
+
+    function startGame(){
+      ensureAudio(); const name=el.name.value.trim(), className=el.className.value.trim(), count=Number(el.count.value), minutes=Number(el.time.value);
+      if(!name) return alert("Enter your name."); if(!className) return alert("Enter your class."); if(!count||count<1) return alert("Enter number of questions."); if(!minutes||minutes<1) return alert("Enter time.");
+      const pool=getPool(el.topic.value); state.quiz=buildAdaptiveQuiz(pool,Math.min(count,pool.length)); state.activePowers=loadActivePowers(); state.secondChanceAvailable=state.activePowers.includes("Second Chance"); state.streakShieldAvailable=state.activePowers.includes("Streak Shield"); state.doubleXPActive=state.activePowers.includes("Double XP Boost"); state.secondChanceUsedThisQuestion=false;
+      state.index=0; state.score=0; state.xp=0; state.level=1; state.streak=0; state.bestStreak=0; state.secondsLeft=minutes*60; state.totalSeconds=minutes*60; state.tabSwitches=0; state.copyAttempts=0; state.rightClickAttempts=0; state.questionHistory=[]; state.difficultyLevel=1;
+      el.setup.classList.add("hidden"); el.result.classList.add("hidden"); countdown();
+    }
+    function countdown(){ let count=3; el.countdown.textContent=count; el.countdown.classList.remove("hidden"); sound.tick(); const id=setInterval(()=>{ count--; if(count>0){el.countdown.textContent=count; sound.tick();} else if(count===0){el.countdown.textContent="GO!"; sound.go();} else {clearInterval(id); el.countdown.classList.add("hidden"); el.quiz.classList.remove("hidden"); startTimer(); showQuestion();}},1000); }
+    function buildAdaptiveQuiz(pool,count){ return shuffle(pool.map((q,index)=>({...q,originalIndex:index}))).slice(0,count); }
+    function chooseNextAdaptiveQuestion(){ if(state.index>=state.quiz.length-1)return; const remaining=state.quiz.slice(state.index+1); const bestIndex=remaining.findIndex(q=>q.difficulty===state.difficultyLevel); if(bestIndex===-1)return; const actual=state.index+1+bestIndex; [state.quiz[state.index+1],state.quiz[actual]]=[state.quiz[actual],state.quiz[state.index+1]]; }
+    function updateAdaptiveDifficulty(wasCorrect){ if(wasCorrect && state.streak>=3) state.difficultyLevel=Math.min(3,state.difficultyLevel+1); if(!wasCorrect) state.difficultyLevel=Math.max(1,state.difficultyLevel-1); }
+    function getDifficultyName(level){ if(level>=3)return"Hard"; if(level===2)return"Medium"; return"Easy"; }
+    function startTimer(){ clearInterval(state.timer); state.timer=setInterval(()=>{ state.secondsLeft--; el.timerText.textContent=formatTime(state.secondsLeft); if(state.secondsLeft<=0) finishGame(); },1000); }
+
+    function showQuestion(){
+      const q=state.quiz[state.index], total=state.quiz.length; el.questionPosition.textContent=`Question ${state.index+1} of ${total}`; el.topicText.textContent=q.topic; el.trustText.textContent=`Trust: ${trustScore()}%`; el.progressBar.style.width=`${(state.index/total)*100}%`; el.timerText.textContent=formatTime(state.secondsLeft); el.xpText.textContent=`XP: ${state.xp}`; el.levelText.textContent=`Level: ${state.level}`; el.streakText.textContent=`Streak: ${state.streak}`; el.difficultyText.textContent=`Difficulty: ${getDifficultyName(q.difficulty || state.difficultyLevel)}`; el.questionText.textContent=q.text; el.feedback.textContent=""; state.secondChanceUsedThisQuestion=false;
+      const answers=shuffle([{text:q.correct,correct:true},...q.wrong.map(w=>({text:w,correct:false}))]); const shapes=["▲","◆","●","■"]; el.answers.innerHTML=""; answers.forEach((ans,i)=>{ const btn=document.createElement("button"); btn.className=`answer-btn answer-${i}`; btn.innerHTML=`<span class="shape">${shapes[i]}</span><span>${escapeText(ans.text)}</span>`; btn.onclick=()=>answer(btn,ans.correct,q); el.answers.appendChild(btn); });
+    }
+
+    function answer(btn,correct,q){
+      const buttons=[...el.answers.querySelectorAll("button")]; buttons.forEach(b=>b.disabled=true); const selected=btn.innerText.replace(/[▲◆●■]/g,"").trim();
+      state.questionHistory.push({QuestionNumber:state.index+1,Topic:q.topic,Question:q.text,SelectedAnswer:selected,CorrectAnswer:q.correct,IsCorrect:correct,Explanation:q.explanation,Difficulty:q.difficulty||state.difficultyLevel,Skill:q.skill||"General"});
+      if(correct){ sound.correct(); btn.classList.add("correct"); state.score++; state.streak++; state.bestStreak=Math.max(state.bestStreak,state.streak); const baseXP=10+state.streak*2+(q.difficulty||1)*3; state.xp += state.doubleXPActive ? baseXP*2 : baseXP; if(state.xp>=state.level*100) state.level++; el.feedback.textContent=state.streak>=3 ? `🔥 Correct! ${state.streak} streak! Difficulty may increase.` : "✅ Correct!"; }
+      else { sound.wrong(); btn.classList.add("wrong"); if(state.secondChanceAvailable && !state.secondChanceUsedThisQuestion){ state.secondChanceAvailable=false; state.secondChanceUsedThisQuestion=true; removePower("Second Chance"); el.feedback.textContent="🛟 Second Chance used! Try again."; setTimeout(()=>{btn.disabled=true; buttons.filter(b=>b!==btn).forEach(b=>b.disabled=false);},600); return; } if(state.streakShieldAvailable && state.streak>0){ state.streakShieldAvailable=false; removePower("Streak Shield"); el.feedback.textContent=el.mode.value==="learn" ? `🛡️ Streak Shield saved your streak. Correct answer: ${q.correct}. ${q.explanation}` : "🛡️ Streak Shield saved your streak."; } else { state.streak=0; el.feedback.textContent=el.mode.value==="learn" ? `❌ Correct answer: ${q.correct}. ${q.explanation}` : "❌ Answer recorded."; } }
+      updateAdaptiveDifficulty(correct); chooseNextAdaptiveQuestion(); setTimeout(()=>{ state.index++; state.index>=state.quiz.length ? finishGame() : showQuestion(); }, el.mode.value==="learn" ? 1600 : 700);
+    }
+
+    function finishGame(){ clearInterval(state.timer); sound.finish(); el.quiz.classList.add("hidden"); el.result.classList.remove("hidden"); const payload=buildPayload(); el.resultSummary.innerHTML=`<div class="pill-row"><span class="pill">Score: ${payload.Score}/${payload.Total}</span><span class="pill">${payload.Percentage}%</span><span class="pill ${bandClass(payload.Band)}">${payload.Band}</span><span class="pill">Target: ${payload.TargetBand}</span><span class="pill">XP: ${payload.XP}</span><span class="pill">Level: ${payload.Level}</span><span class="pill">Trust: ${payload.TrustScore}%</span></div>`; el.targetMessage.textContent=payload.TargetMessage; generateReflection(payload); renderReviewMode(); saveToLeaderboard(payload); renderLeaderboard(); renderShop(); }
+
+    function renderReviewMode(){ const wrong=state.questionHistory.filter(q=>!q.IsCorrect); const reviewItems=wrong.length ? wrong : state.questionHistory.slice(0,3); if(!reviewItems.length){el.reviewList.innerHTML=`<p class="small">No questions to review yet.</p>`; return;} el.reviewList.innerHTML=reviewItems.slice(0,8).map(item=>`<div class="review-item"><strong>${item.IsCorrect ? "✅" : "❌"} ${escapeText(item.Question)}</strong><br><span class="small">Skill: ${escapeText(item.Skill)} • Difficulty: ${escapeText(getDifficultyName(item.Difficulty))}</span><br><br>Your answer: <strong>${escapeText(item.SelectedAnswer)}</strong><br>Correct answer: <strong>${escapeText(item.CorrectAnswer)}</strong><br><span class="small">${escapeText(item.Explanation)}</span></div>`).join(""); }
+    function generateReflection(payload){ const stars=[]; const wrong=state.questionHistory.filter(q=>!q.IsCorrect); const correct=state.questionHistory.filter(q=>q.IsCorrect); const stats=getTopicStats(); const weakest=getWeakestTopic(stats); const strongest=getStrongestTopic(stats); if(payload.Percentage>=85)stars.push(`You showed excellent understanding${strongest ? ` in ${strongest}` : ""}.`); else if(payload.Percentage>=65)stars.push(`You are developing a solid understanding${strongest ? ` in ${strongest}` : ""}.`); if(correct.length>0)stars.push(`You answered ${correct.length} question${correct.length===1?"":"s"} correctly.`); if(payload.BestStreak>=5)stars.push("You maintained strong focus and built a great answer streak."); else if(payload.BestStreak>=3)stars.push("Good concentration — you built a positive streak."); if(payload.TrustScore>=95)stars.push("You showed excellent independence and honesty."); while(stars.length<2)stars.push(`You completed the ${payload.Topic} quiz and kept trying.`); let wish=""; if(wrong.length>0 && weakest){const ex=wrong.find(q=>q.Topic===weakest)||wrong[0]; wish=`Focus on ${weakest}. Review this type of question: “${ex.Question}”. Correct answer: ${ex.CorrectAnswer}.`; } else if(payload.Percentage<70) wish="Improve accuracy by checking your working carefully before choosing an answer."; else if(payload.Percentage<85) wish=`Work on speed and confidence so you can move from ${payload.Band} to ${payload.TargetBand}.`; else if(payload.TrustScore<85) wish="Stay fully focused and avoid distractions to maximise your trust score."; else wish=`Challenge yourself with harder problems to reach or maintain ${payload.TargetBand}.`; wish += ` Try to reach ${payload.TargetBand} next.`; el.star1.value=stars[0]; el.star2.value=stars[1]; el.wish.value=wish; }
+    function getTopicStats(){ const stats={}; state.questionHistory.forEach(item=>{ if(!stats[item.Topic]) stats[item.Topic]={correct:0,total:0}; stats[item.Topic].total++; if(item.IsCorrect) stats[item.Topic].correct++; }); return stats; }
+    function getWeakestTopic(stats){ let weakest=null, lowest=Infinity; Object.entries(stats).forEach(([topic,data])=>{ const rate=data.correct/data.total; if(data.total>0 && rate<lowest){lowest=rate; weakest=topic;} }); return weakest; }
+    function getStrongestTopic(stats){ let strongest=null, highest=-1; Object.entries(stats).forEach(([topic,data])=>{ const rate=data.correct/data.total; if(data.total>0 && rate>highest){highest=rate; strongest=topic;} }); return strongest; }
+
+    function buildPayload(){ const total=state.quiz.length||1; const percentage=Math.round((state.score/total)*100); const band=getBand(percentage); return { StudentName:el.name.value.trim(), Class:el.className.value.trim(), Topic:el.topic.value, Mode:el.mode.value, Score:state.score, Total:total, Percentage:percentage, Band:band, TargetBand:nextBand(band), TargetMessage:band==="GDS+" ? "Excellent work. Keep explaining your methods clearly." : `Current band: ${band}. Next target: ${nextBand(band)}. Practise the questions you found hardest.`, XP:state.xp, ActivePowers:state.activePowers, DoubleXPActive:state.doubleXPActive, Level:state.level, BestStreak:state.bestStreak, TrustScore:trustScore(), TabSwitches:state.tabSwitches, CopyAttempts:state.copyAttempts, RightClickAttempts:state.rightClickAttempts, Star1:el.star1.value, Star2:el.star2.value, Wish:el.wish.value, QuestionHistory:state.questionHistory, WrongQuestions:state.questionHistory.filter(q=>!q.IsCorrect), AdaptiveDifficultyEndedAt:getDifficultyName(state.difficultyLevel), CorrectQuestions:state.questionHistory.filter(q=>q.IsCorrect), TopicStats:getTopicStats(), CompletedAt:new Date().toISOString() }; }
+    function buildSharePointPayload(){ const p=buildPayload(); return { Title:p.StudentName || "Math Result", StudentName:p.StudentName, Class:p.Class, Topic:p.Topic, Score:Number(p.Score), Total:Number(p.Total), Percentage:Number(p.Percentage), Band:p.Band, XP:Number(p.XP), Level:Number(p.Level), TrustScore:Number(p.TrustScore), CompletedAt:p.CompletedAt, Star1:p.Star1, Star2:p.Star2, Wish:p.Wish, Data:JSON.stringify(p) }; }
+
+    function sortResults(a,b){ return b.Percentage-a.Percentage || b.Score-a.Score || b.XP-a.XP || (b.TrustScore||0)-(a.TrustScore||0); }
+    function getLeaderboard(){ return JSON.parse(localStorage.getItem("mathArenaLeaderboard")||"[]").sort(sortResults); }
+    function saveToLeaderboard(payload){ const list=getLeaderboard(); list.push(payload); list.sort(sortResults); localStorage.setItem("mathArenaLeaderboard",JSON.stringify(list.slice(0,20))); }
+    function loadActivePowers(){ return JSON.parse(localStorage.getItem("mathArenaInventory")||"[]"); }
+    function saveActivePowers(){ localStorage.setItem("mathArenaInventory",JSON.stringify(state.inventory)); }
+    function removePower(name){ const index=state.inventory.indexOf(name); if(index>=0) state.inventory.splice(index,1); saveActivePowers(); renderShop(); }
+    function renderShop(){ const items=[{name:"Double XP Boost",cost:100,desc:"Doubles XP for your next game."},{name:"Second Chance",cost:150,desc:"Retry one wrong answer once."},{name:"Streak Shield",cost:120,desc:"Protects your streak after one mistake."}]; const owned=state.inventory.reduce((acc,item)=>{acc[item]=(acc[item]||0)+1;return acc;},{}); el.shop.innerHTML=items.map(item=>`<div class="leader-row"><div>🧩</div><div><strong>${item.name}</strong><br><span class="small" style="color:#d1d5db;">${item.desc}<br>Cost: ${item.cost} XP • Owned: ${owned[item.name]||0}</span></div><button onclick="buyItem('${item.name}', ${item.cost})">Buy</button></div>`).join(""); }
+    function buyItem(name,cost){ if(state.xp<cost)return alert("Not enough XP"); state.xp-=cost; state.inventory.push(name); saveActivePowers(); toast(name+" unlocked!"); renderShop(); }
+    function renderLeaderboard(){ const list=getLeaderboard(); if(!list.length) el.leaderboardList.innerHTML=`<p class="small" style="color:#d1d5db;">No results saved yet.</p>`; else el.leaderboardList.innerHTML=list.slice(0,8).map((row,index)=>`<div class="leader-row"><div class="rank">${index+1}</div><div><strong>${escapeText(row.StudentName)}</strong><br><span class="small" style="color:#d1d5db;">${escapeText(row.Class)} • ${escapeText(row.Topic)} • ${row.Band}</span></div><div><strong>${row.Score}/${row.Total}</strong><br><span class="small" style="color:#d1d5db;">${row.Percentage}%</span></div></div>`).join(""); const attempts=list.length; const avg=attempts?Math.round(list.reduce((sum,item)=>sum+Number(item.Percentage||0),0)/attempts):0; const lowTrust=list.filter(item=>Number(item.TrustScore||100)<80).length; const bandOrder=["GDS+","GDS","EXS+","EXS","WTS+","WTS","N"]; const best=list.length?list.map(item=>item.Band).sort((a,b)=>bandOrder.indexOf(a)-bandOrder.indexOf(b))[0]:"--"; el.attemptCount.textContent=attempts; el.classAverage.textContent=attempts?`${avg}%`:"--%"; el.topBand.textContent=best||"--"; el.lowTrustCount.textContent=lowTrust; }
+    function escapeText(value){ return String(value ?? "").replace(/[&<>'"]/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[char])); }
+
+    async function saveResult(){
+      const fullPayload=buildPayload(); const sharePointPayload=buildSharePointPayload(); saveToLeaderboard(fullPayload); renderLeaderboard(); renderShop(); localStorage.setItem("lastMathArenaResult",JSON.stringify(fullPayload));
+      if(!API_URL){ setStatus("Saved locally. Paste the COMPLETE Power Automate HTTP POST URL into API_URL to save to SharePoint."); toast("Saved locally"); return; }
+      try{
+        setStatus("Sending result to SharePoint...");
+        let response;
+        try {
+          response = await fetch(API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(sharePointPayload)
+          });
+        } catch (networkError) {
+          // Some school/M365 tenants block browser CORS checks. This fallback still sends the request,
+          // but the browser will not let us read the response. Check Power Automate run history after saving.
+          await fetch(API_URL, {
+            method: "POST",
+            mode: "no-cors",
+            body: JSON.stringify(sharePointPayload)
+          });
+          setStatus("Request sent using compatibility mode. Check Power Automate run history and the MathResults list.");
+          toast("Sent to Power Automate");
+          return;
+        }
+
+        if(!response.ok){ const errorText=await response.text(); throw new Error(`Power Automate error ${response.status}: ${errorText}`); }
+        setStatus("Saved to SharePoint successfully. Check your MathResults list and flow run history."); toast("Saved to SharePoint!");
+      } catch(err){ console.error(err); setStatus(`Could not save to SharePoint: ${err.message}`, true); alert("Could not save to SharePoint. See the blue/red status box for details."); }
+    }
+
+    document.addEventListener("visibilitychange",()=>{ if(document.hidden && !el.quiz.classList.contains("hidden")) state.tabSwitches++; });
+    document.addEventListener("copy",e=>{ if(!el.quiz.classList.contains("hidden")) state.copyAttempts++; e.preventDefault(); });
+    document.addEventListener("contextmenu",e=>{ if(!el.quiz.classList.contains("hidden")) state.rightClickAttempts++; e.preventDefault(); });
+    el.start.addEventListener("click",startGame);
+    el.restart.addEventListener("click",()=>{ el.result.classList.add("hidden"); el.setup.classList.remove("hidden"); });
+    el.save.addEventListener("click",saveResult);
+    renderLeaderboard(); renderShop();
+  </script>
 </body>
 </html>
