@@ -3,257 +3,820 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Math Arena Live</title>
+  <title>Math Arena Ninja League</title>
   <style>
     :root {
       --red:#e21b3c; --blue:#1368ce; --yellow:#d89e00; --green:#26890c;
-      --dark:#111827; --purple:#581c87; --light:#f8fafc;
+      --dark:#0f172a; --panel:#111827; --light:#f8fafc; --gold:#f59e0b;
+      --ninja:#4c1d95; --pink:#db2777; --cyan:#06b6d4;
     }
-    * { box-sizing: border-box; }
+    * { box-sizing:border-box; }
     body {
       margin:0; min-height:100vh; font-family:Arial, sans-serif; color:white; padding:18px;
-      background: radial-gradient(circle at top left, rgba(6,182,212,.35), transparent 30%),
-                  radial-gradient(circle at bottom right, rgba(219,39,119,.35), transparent 30%),
-                  linear-gradient(135deg,#111827,#312e81 55%,#581c87);
+      background:radial-gradient(circle at top left, rgba(6,182,212,.35), transparent 30%),
+                 radial-gradient(circle at bottom right, rgba(219,39,119,.35), transparent 30%),
+                 linear-gradient(135deg,#020617,#312e81 55%,#701a75);
     }
-    .app { width:min(1120px,100%); margin:0 auto; }
-    .card { background:white; color:var(--dark); border-radius:28px; padding:28px; box-shadow:0 24px 70px rgba(0,0,0,.35); }
+    .app { width:min(1180px,100%); margin:0 auto; }
+    .card { background:white; color:var(--dark); border-radius:30px; padding:30px; box-shadow:0 26px 80px rgba(0,0,0,.38); }
     .hidden { display:none !important; }
     .center { text-align:center; }
-    .hero-title { font-size:clamp(38px,6vw,72px); margin:0 0 10px; background:linear-gradient(90deg,#2563eb,#db2777,#f59e0b); -webkit-background-clip:text; background-clip:text; color:transparent; }
-    .small { color:#6b7280; font-size:14px; }
+    .hero-title { font-size:clamp(38px,7vw,82px); margin:0 0 6px; background:linear-gradient(90deg,#7c3aed,#db2777,#f97316); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .subtitle { color:#64748b; margin:0 0 18px; font-weight:700; }
+    .small { color:#64748b; font-size:14px; }
     .grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin-top:22px; }
     @media(max-width:760px){ .grid{grid-template-columns:1fr;} }
-    label { display:block; text-align:left; font-weight:800; margin-bottom:6px; }
-    input, select, textarea { width:100%; padding:13px 14px; border-radius:14px; border:1px solid #d1d5db; font-size:16px; }
-    textarea { min-height:70px; margin:8px 0 14px; }
+    label { display:block; text-align:left; font-weight:900; margin-bottom:6px; }
+    input, select, textarea { width:100%; padding:14px 15px; border-radius:16px; border:1px solid #d1d5db; font-size:16px; }
+    textarea { min-height:76px; margin:8px 0 14px; }
     button { width:100%; padding:16px 18px; border:none; border-radius:18px; background:#2563eb; color:white; font-size:18px; font-weight:900; cursor:pointer; transition:transform .15s ease, filter .15s ease; }
     button:hover { transform:translateY(-2px) scale(1.01); filter:brightness(1.06); }
-    button:disabled { opacity:.75; cursor:not-allowed; transform:none; }
+    button:disabled { opacity:.72; cursor:not-allowed; transform:none; }
+    .secondary-btn { background:#111827; }
+    .danger-btn { background:#dc2626; }
+    .mission-cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; margin-top:18px; }
+    @media(max-width:900px){ .mission-cards{grid-template-columns:1fr;} }
+    .mission-card { border:2px solid #e5e7eb; border-radius:20px; padding:14px; text-align:left; background:#f8fafc; }
+    .mission-card strong { display:block; font-size:18px; margin-bottom:4px; }
     .stage { color:white; }
     .topbar { display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:14px; font-weight:900; }
-    .top-pill { background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.2); padding:10px 14px; border-radius:999px; backdrop-filter:blur(10px); }
+    .top-pill { background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.22); padding:10px 14px; border-radius:999px; backdrop-filter:blur(10px); }
     .progress-wrap { height:16px; background:rgba(255,255,255,.24); border-radius:999px; overflow:hidden; margin:8px 0 18px; }
-    .progress-bar { height:100%; width:0%; background:linear-gradient(90deg,#06b6d4,#22c55e,#f59e0b); transition:width .25s ease; }
-    .question-card { background:white; color:var(--dark); border-radius:28px; padding:26px; box-shadow:0 24px 70px rgba(0,0,0,.35); margin-bottom:18px; text-align:center; }
-    .timer-bubble { width:86px; height:86px; border-radius:50%; background:#111827; color:white; display:grid; place-items:center; font-size:24px; font-weight:900; margin:0 auto 14px; box-shadow:0 14px 30px rgba(0,0,0,.28); }
+    .progress-bar { height:100%; width:0%; background:linear-gradient(90deg,#06b6d4,#22c55e,#f59e0b,#ef4444); transition:width .25s ease; }
+    .question-card { background:white; color:var(--dark); border-radius:30px; padding:26px; box-shadow:0 26px 80px rgba(0,0,0,.38); margin-bottom:18px; text-align:center; position:relative; overflow:hidden; }
+    .question-card.boss { border:4px solid #f59e0b; box-shadow:0 0 42px rgba(245,158,11,.55); }
+    .boss-banner { display:none; position:absolute; top:0; left:0; right:0; background:linear-gradient(90deg,#991b1b,#f59e0b,#7c2d12); color:white; padding:8px; font-weight:900; letter-spacing:.08em; }
+    .question-card.boss .boss-banner { display:block; }
+    .timer-bubble { width:88px; height:88px; border-radius:50%; background:#111827; color:white; display:grid; place-items:center; font-size:24px; font-weight:900; margin:10px auto 14px; box-shadow:0 14px 30px rgba(0,0,0,.28); }
     .pill-row { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:14px 0; }
     .pill { background:#f3f4f6; color:#111827; padding:9px 12px; border-radius:999px; font-weight:900; display:inline-block; }
-    .question { font-size:clamp(28px,4.8vw,58px); line-height:1.12; min-height:90px; display:flex; align-items:center; justify-content:center; margin:18px 0 8px; }
+    .rank-pill { background:linear-gradient(90deg,#7c3aed,#db2777,#f59e0b); color:white; }
+    .question { font-size:clamp(24px,4.2vw,52px); line-height:1.18; white-space:pre-line; min-height:92px; display:flex; align-items:center; justify-content:center; margin:18px 0 8px; }
     .answer-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
     @media(max-width:760px){ .answer-grid{grid-template-columns:1fr;} }
     .answer-btn { min-height:112px; font-size:clamp(20px,3vw,34px); text-align:left; display:flex; align-items:center; gap:14px; padding:20px; }
     .shape { font-size:38px; }
-    .answer-0{background:var(--red);} .answer-1{background:var(--blue);} .answer-2{background:var(--yellow);} .answer-3{background:var(--green);} .correct{background:#16a34a!important;} .wrong{background:#dc2626!important;}
+    .answer-0{background:var(--red);} .answer-1{background:var(--blue);} .answer-2{background:var(--yellow);} .answer-3{background:var(--green);}
+    .correct{background:#16a34a!important;} .wrong{background:#dc2626!important;}
     .feedback { min-height:34px; font-size:22px; font-weight:900; margin-top:14px; }
+    .combo-meter { height:14px; border-radius:999px; overflow:hidden; background:#e5e7eb; margin-top:10px; }
+    .combo-fill { height:100%; width:0%; background:linear-gradient(90deg,#22c55e,#f59e0b,#ef4444,#8b5cf6); transition:width .25s ease; }
+    .powerbar { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:10px; margin-bottom:16px; }
+    @media(max-width:900px){ .powerbar{grid-template-columns:1fr;} }
+    .powerbar button { padding:12px; font-size:14px; background:rgba(255,255,255,.16); border:1px solid rgba(255,255,255,.25); }
     .band-GDS-plus{background:#15803d;color:white;} .band-GDS{background:#22c55e;color:white;} .band-EXS-plus{background:#1d4ed8;color:white;} .band-EXS{background:#3b82f6;color:white;} .band-WTS-plus{background:#f59e0b;color:white;} .band-WTS{background:#f97316;color:white;} .band-N{background:#dc2626;color:white;}
     .reflection-box { text-align:left; margin-top:20px; }
-    .countdown-overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.78); color:white; font-size:120px; font-weight:900; z-index:20; }
+    .countdown-overlay { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(0,0,0,.82); color:white; font-size:120px; font-weight:900; z-index:20; }
     .toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%); background:#111827; color:white; padding:14px 18px; border-radius:999px; box-shadow:0 14px 34px rgba(0,0,0,.35); font-weight:900; z-index:10; max-width:90%; text-align:center; }
     .leaderboard-box { margin-top:24px; background:#111827; color:white; border-radius:24px; padding:20px; text-align:left; }
     .leader-row { display:grid; grid-template-columns:42px 1fr auto; gap:12px; align-items:center; background:rgba(255,255,255,.1); border-radius:16px; padding:12px; margin:10px 0; }
     .rank { width:34px; height:34px; display:grid; place-items:center; border-radius:50%; background:#f59e0b; color:#111827; font-weight:900; }
     .review-box { margin-top:24px; background:var(--light); color:#111827; border-radius:24px; padding:20px; text-align:left; }
     .review-item { border:1px solid #e5e7eb; border-radius:16px; padding:14px; margin:12px 0; background:white; }
-    .difficulty-pill { background:#111827; color:white; }
-    .teacher-panel { margin-top:18px; background:#f8fafc; border-radius:20px; padding:16px; text-align:left; }
-    .mini-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-top:12px; }
-    @media(max-width:760px){ .mini-metrics{grid-template-columns:repeat(2,minmax(0,1fr));} }
-    .metric { background:white; border:1px solid #e5e7eb; border-radius:14px; padding:12px; text-align:center; }
-    .metric strong { display:block; font-size:24px; }
+    .personal-progress { margin-top:18px; background:#f8fafc; border-radius:20px; padding:16px; text-align:left; }
+    .progress-cards { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px; margin-top:12px; }
+    @media(max-width:760px){ .progress-cards{grid-template-columns:repeat(2,minmax(0,1fr));} }
+    .progress-card { background:white; border:1px solid #e5e7eb; border-radius:16px; padding:14px; text-align:center; }
+    .progress-card strong { display:block; font-size:24px; }
     .status-box { margin-top:14px; padding:12px; border-radius:14px; background:#eff6ff; color:#1e3a8a; text-align:left; font-weight:700; word-break:break-word; }
+    .error-box { background:#fee2e2 !important; color:#991b1b !important; }
+    .success-box { background:#dcfce7 !important; color:#14532d !important; }
+    .leaderboard-note { color:#d1d5db; font-size:13px; margin:0 0 12px; }
+    .auto-save-note { margin-top:10px; font-weight:900; color:#1e3a8a; }
+    .level-up-flash { position:fixed; inset:0; pointer-events:none; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle, rgba(250,204,21,.25), transparent 55%); z-index:30; animation:fadeOut 1.4s ease forwards; }
+    .level-up-card { background:linear-gradient(135deg,#111827,#581c87,#db2777); color:white; border:2px solid rgba(255,255,255,.35); border-radius:28px; padding:28px 36px; box-shadow:0 30px 80px rgba(0,0,0,.45); text-align:center; transform:scale(.8); animation:popIn .45s ease forwards; }
+    @keyframes popIn { to { transform:scale(1); } }
+    @keyframes fadeOut { 0%,70%{opacity:1;} 100%{opacity:0;} }
+
+    .teacher-access {
+      position:fixed; right:14px; bottom:14px; z-index:40;
+      width:auto; padding:9px 12px; border-radius:999px; font-size:12px;
+      background:rgba(15,23,42,.8); border:1px solid rgba(255,255,255,.25);
+      color:white; backdrop-filter:blur(8px);
+    }
+    .teacher-modal {
+      position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:60;
+      display:flex; align-items:center; justify-content:center; padding:18px;
+    }
+    .teacher-modal-card {
+      width:min(900px,100%); max-height:92vh; overflow:auto;
+      background:white; color:#111827; border-radius:26px; padding:24px;
+      box-shadow:0 30px 90px rgba(0,0,0,.55);
+    }
+    .teacher-modal-card h2 { margin-top:0; }
+    .teacher-actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:12px; }
+    .teacher-actions button { flex:1 1 180px; }
+    .teacher-modal textarea { min-height:90px; font-family:Consolas, Monaco, monospace; font-size:13px; }
+    .teacher-close { background:#111827; }
+    .teacher-danger { background:#dc2626; }
+    .teacher-note { background:#fff7ed; color:#9a3412; border:1px solid #fed7aa; padding:12px; border-radius:14px; font-weight:700; }
+
   </style>
 </head>
 <body>
   <main class="app">
     <section id="setupScreen" class="card center">
-      <h1 class="hero-title">Math Arena Live</h1>
-      <p class="small"><strong>How to play:</strong><br>Enter your name and class, choose your topic, answer quickly, build your streak, and try to reach the highest band.</p>
+      <h1 class="hero-title">Math Arena Ninja League</h1>
+      <p class="subtitle"><strong>How to play:</strong> train in the dojo, build streaks, defeat boss questions, earn XP, and climb the ninja ranks.</p>
+
+      <div class="mission-cards">
+        <div class="mission-card"><strong>🥷 Training Dojo</strong><span class="small">Balanced practice with normal XP.</span></div>
+        <div class="mission-card"><strong>⚡ Speed Trial</strong><span class="small">Faster pace and bonus XP.</span></div>
+        <div class="mission-card"><strong>❤️ Survival Mode</strong><span class="small">Three lives. Stay alive.</span></div>
+        <div class="mission-card"><strong>🐉 Boss Rush</strong><span class="small">Boss questions appear more often.</span></div>
+        <div class="mission-card"><strong>📘 Exam Quest</strong><span class="small">Exam-style mixed practice.</span></div>
+        <div class="mission-card"><strong>🎨 Ratio Ninja</strong><span class="small">Ratio and mixture mastery.</span></div>
+      </div>
+
       <div class="grid">
         <div><label for="studentName">Student name</label><input id="studentName" type="text" placeholder="e.g. Alex Smith" /></div>
         <div><label for="studentClass">Class</label><input id="studentClass" type="text" placeholder="e.g. 7A" /></div>
+        <div><label for="missionSelect">Mission</label><select id="missionSelect"><option value="dojo">Training Dojo</option><option value="speed">Speed Trial</option><option value="survival">Survival Mode</option><option value="boss">Boss Rush</option><option value="examQuest">Exam Quest</option><option value="ratioNinja">Ratio Ninja Challenge</option></select></div>
         <div><label for="topicSelect">Topic</label><select id="topicSelect"><option value="exam">Exam practice</option><option value="mixed">Mixed topics</option><option value="number">Number</option><option value="fractions">Fractions, decimals & percentages</option><option value="algebra">Algebra</option><option value="geometry">Geometry</option><option value="measurement">Measurement</option><option value="ratio">Ratio</option><option value="statistics">Statistics</option></select></div>
         <div><label for="modeSelect">Mode</label><select id="modeSelect"><option value="learn">Self-paced learning</option><option value="exam">Exam mode</option></select></div>
-        <div><label for="questionCount">Number of questions</label><input id="questionCount" type="number" min="1" max="720" value="15" /></div>
+        <div><label for="difficultySelect">Starting difficulty</label><select id="difficultySelect"><option value="auto">Adaptive mix</option><option value="1">Easy</option><option value="2">Medium</option><option value="3">Hard</option><option value="4">Challenge</option></select></div>
+        <div><label for="questionCount">Number of questions</label><input id="questionCount" type="number" min="1" max="100" value="15" /></div>
         <div><label for="timeLimit">Time limit in minutes</label><input id="timeLimit" type="number" min="1" max="180" value="15" /></div>
       </div>
-      <button id="startBtn" style="margin-top:22px;">Start Game</button>
+      <button id="startBtn" style="margin-top:22px;">Enter the Arena</button>
     </section>
 
     <section id="quizScreen" class="stage hidden">
-      <div class="topbar"><span id="questionPosition" class="top-pill">Question 1</span><span id="topicText" class="top-pill">Topic</span><span id="trustText" class="top-pill">Trust: 100%</span></div>
+      <div class="topbar">
+        <span id="questionPosition" class="top-pill">Question 1</span>
+        <span id="missionText" class="top-pill">Mission</span>
+        <span id="topicText" class="top-pill">Topic</span>
+        <span id="trustText" class="top-pill">Trust: 100%</span>
+        <span id="livesText" class="top-pill hidden">Lives: ❤️❤️❤️</span>
+      </div>
       <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
-      <div class="question-card">
+      <div id="powerbar" class="powerbar"></div>
+      <div id="questionCard" class="question-card">
+        <div class="boss-banner">🐉 BOSS BATTLE</div>
         <div id="timerText" class="timer-bubble">15:00</div>
-        <div class="pill-row"><span id="xpText" class="pill">XP: 0</span><span id="levelText" class="pill">Level: 1</span><span id="difficultyText" class="pill difficulty-pill">Difficulty: Easy</span><span id="streakText" class="pill">Streak: 0</span></div>
+        <div class="pill-row">
+          <span id="xpText" class="pill">XP: 0</span>
+          <span id="levelText" class="pill">Level: 1</span>
+          <span id="rankText" class="pill rank-pill">White Belt</span>
+          <span id="difficultyText" class="pill">Difficulty: Easy</span>
+          <span id="streakText" class="pill">Streak: 0</span>
+        </div>
         <h2 id="questionText" class="question"></h2>
+        <div class="combo-meter"><div id="comboFill" class="combo-fill"></div></div>
         <div id="feedback" class="feedback"></div>
       </div>
       <div id="answers" class="answer-grid"></div>
     </section>
 
     <section id="resultScreen" class="card center hidden">
-      <h1>🏁 Results</h1>
+      <h1>🏁 Mission Complete</h1>
       <div id="resultSummary"></div>
       <p id="targetMessage" class="small"></p>
       <div class="reflection-box"><h3>⭐ 2 Stars and a Wish</h3><label>⭐ Star 1</label><textarea id="star1" placeholder="What went well?"></textarea><label>⭐ Star 2</label><textarea id="star2" placeholder="What else went well?"></textarea><label>🌟 Wish</label><textarea id="wish" placeholder="What do you want to improve?"></textarea></div>
-      <div class="review-box"><h3>🧠 Review Mode</h3><p class="small">These are the questions to review before your next attempt.</p><div id="reviewList"></div></div>
-      <button id="saveBtn">Save Result</button>
-      <button id="restartBtn" style="margin-top:10px; background:#111827;">Start Again</button>
+      <div class="review-box"><h3>🧠 Training Scroll</h3><p class="small">Review these before your next mission.</p><div id="reviewList"></div></div>
+      <button id="saveBtn">Save Result Again</button><p class="auto-save-note">✅ Your result auto-saves when the quiz finishes.</p>
+      <button id="restartBtn" class="secondary-btn" style="margin-top:10px;">Start New Mission</button>
       <div id="saveStatus" class="status-box hidden"></div>
-      <div class="teacher-panel"><h3>📊 Teacher Snapshot</h3><div class="mini-metrics"><div class="metric"><strong id="attemptCount">0</strong><span>Attempts</span></div><div class="metric"><strong id="classAverage">--%</strong><span>Average</span></div><div class="metric"><strong id="topBand">--</strong><span>Top Band</span></div><div class="metric"><strong id="lowTrustCount">0</strong><span>Trust Flags</span></div></div></div>
-      <div class="leaderboard-box"><h3>🛒 XP Shop</h3><div id="shop"></div></div>
-      <div class="leaderboard-box"><h3>🏆 Leaderboard</h3><div id="leaderboardList"></div></div>
+      <div class="personal-progress"><h3>🚀 Personal Ninja Progress</h3><div class="progress-cards"><div class="progress-card"><strong id="attemptCount">0</strong><span>Missions</span></div><div class="progress-card"><strong id="totalXPMetric">0</strong><span>Total XP</span></div><div class="progress-card"><strong id="rankMetric">White Belt</strong><span>Ninja Rank</span></div><div class="progress-card"><strong id="bestStreakMetric">0</strong><span>Best Streak</span></div></div></div>
+      <div class="leaderboard-box"><h3>🛒 Ninja Shop</h3><div id="shop"></div></div>
+      <div class="leaderboard-box"><h3>🏆 XP Leaderboard</h3><button id="refreshLeaderboardBtn" style="margin:8px 0 14px; padding:10px 12px; font-size:14px;">Refresh Leaderboard</button><div id="leaderboardList"></div></div>
     </section>
   </main>
+
+
+  <button id="teacherAccessBtn" class="teacher-access" title="Teacher access">Teacher</button>
+
+  <div id="teacherModal" class="teacher-modal hidden">
+    <div class="teacher-modal-card">
+      <h2>🔐 Teacher View</h2>
+
+      <div id="teacherLoginBox">
+        <p class="small">Enter the teacher password to view or update the Power Automate connection settings on this device.</p>
+        <label for="teacherPasswordInput">Teacher password</label>
+        <input id="teacherPasswordInput" type="password" placeholder="Enter password" />
+        <div class="teacher-actions">
+          <button id="teacherUnlockBtn">Unlock Teacher View</button>
+          <button id="teacherCancelBtn" class="teacher-close">Close</button>
+        </div>
+        <div id="teacherLoginStatus" class="status-box hidden"></div>
+      </div>
+
+      <div id="teacherSettingsBox" class="hidden">
+        <p class="teacher-note">Teacher-only area. This is a static website, so do not treat this password as strong security. Publish only URLs you are comfortable using with your class flow permissions.</p>
+
+        <label for="teacherSaveUrl">Save Result Flow URL</label>
+        <textarea id="teacherSaveUrl" placeholder="Paste the full Save Result Power Automate URL here."></textarea>
+
+        <label for="teacherLeaderboardUrl">Leaderboard Flow URL</label>
+        <textarea id="teacherLeaderboardUrl" placeholder="Paste the full Leaderboard Power Automate URL here."></textarea>
+
+        <label for="teacherPasswordChange">Change Teacher View password for this browser</label>
+        <input id="teacherPasswordChange" type="text" placeholder="Optional new password" />
+
+        <div class="teacher-actions">
+          <button id="teacherSaveSettingsBtn">Save Settings on This Device</button>
+          <button id="teacherTestLeaderboardBtn" class="secondary-btn">Test Leaderboard</button>
+          <button id="teacherExportConfigBtn" class="secondary-btn">Show Config Text</button>
+          <button id="teacherClearSettingsBtn" class="teacher-danger">Clear Device Settings</button>
+          <button id="teacherCloseBtn" class="teacher-close">Close</button>
+        </div>
+
+        <div id="teacherStatus" class="status-box hidden"></div>
+        <textarea id="teacherConfigOutput" class="hidden" readonly></textarea>
+      </div>
+    </div>
+  </div>
+
 
   <div id="countdown" class="countdown-overlay hidden">3</div>
   <div id="toast" class="toast hidden"></div>
 
+  <script src="config.js"></script>
   <script>
-    // IMPORTANT: Power Automate HTTP POST URL.
-    const API_URL = "https://default4637e720864b4700b2707cab63af0c.30.environment.api.powerplatform.com:443/powerautomate/automations/direct/workflows/850180f57da74f26ba31e9165392e2b4/triggers/manual/paths/invoke?api-version=1&sp=%2Ftriggers%2Fmanual%2Frun&sv=1.0&sig=v4Nuw4P_Z9uK1UbY3OLW226a7QfAJnIE7YI8uZP96YI";
+    const CONFIG = window.MATH_ARENA_CONFIG || {};
+    let API_URL = (localStorage.getItem("mathArenaTeacherSaveUrl") || CONFIG.API_URL || "").trim();
+    let LEADERBOARD_API_URL = (localStorage.getItem("mathArenaTeacherLeaderboardUrl") || CONFIG.LEADERBOARD_API_URL || "").trim();
+    let TEACHER_PASSWORD = (localStorage.getItem("mathArenaTeacherPassword") || CONFIG.TEACHER_PASSWORD || "ninjaadmin").trim();
 
     const el = {
       setup: document.getElementById("setupScreen"), quiz: document.getElementById("quizScreen"), result: document.getElementById("resultScreen"),
-      name: document.getElementById("studentName"), className: document.getElementById("studentClass"), topic: document.getElementById("topicSelect"), mode: document.getElementById("modeSelect"), count: document.getElementById("questionCount"), time: document.getElementById("timeLimit"),
-      start: document.getElementById("startBtn"), restart: document.getElementById("restartBtn"), save: document.getElementById("saveBtn"), countdown: document.getElementById("countdown"), toast: document.getElementById("toast"),
-      questionPosition: document.getElementById("questionPosition"), topicText: document.getElementById("topicText"), trustText: document.getElementById("trustText"), progressBar: document.getElementById("progressBar"), timerText: document.getElementById("timerText"), xpText: document.getElementById("xpText"), levelText: document.getElementById("levelText"), difficultyText: document.getElementById("difficultyText"), streakText: document.getElementById("streakText"), questionText: document.getElementById("questionText"), feedback: document.getElementById("feedback"), answers: document.getElementById("answers"),
-      resultSummary: document.getElementById("resultSummary"), targetMessage: document.getElementById("targetMessage"), star1: document.getElementById("star1"), star2: document.getElementById("star2"), wish: document.getElementById("wish"), reviewList: document.getElementById("reviewList"), saveStatus: document.getElementById("saveStatus"),
-      leaderboardList: document.getElementById("leaderboardList"), attemptCount: document.getElementById("attemptCount"), classAverage: document.getElementById("classAverage"), topBand: document.getElementById("topBand"), lowTrustCount: document.getElementById("lowTrustCount"), shop: document.getElementById("shop")
+      name: document.getElementById("studentName"), className: document.getElementById("studentClass"), mission: document.getElementById("missionSelect"),
+      topic: document.getElementById("topicSelect"), mode: document.getElementById("modeSelect"), difficulty: document.getElementById("difficultySelect"),
+      count: document.getElementById("questionCount"), time: document.getElementById("timeLimit"),
+      start: document.getElementById("startBtn"), restart: document.getElementById("restartBtn"), save: document.getElementById("saveBtn"),
+      countdown: document.getElementById("countdown"), toast: document.getElementById("toast"),
+      questionCard: document.getElementById("questionCard"), questionPosition: document.getElementById("questionPosition"),
+      missionText: document.getElementById("missionText"), topicText: document.getElementById("topicText"), trustText: document.getElementById("trustText"),
+      livesText: document.getElementById("livesText"), progressBar: document.getElementById("progressBar"), timerText: document.getElementById("timerText"),
+      xpText: document.getElementById("xpText"), levelText: document.getElementById("levelText"), rankText: document.getElementById("rankText"),
+      difficultyText: document.getElementById("difficultyText"), streakText: document.getElementById("streakText"),
+      questionText: document.getElementById("questionText"), feedback: document.getElementById("feedback"), comboFill: document.getElementById("comboFill"),
+      answers: document.getElementById("answers"), powerbar: document.getElementById("powerbar"),
+      resultSummary: document.getElementById("resultSummary"), targetMessage: document.getElementById("targetMessage"),
+      star1: document.getElementById("star1"), star2: document.getElementById("star2"), wish: document.getElementById("wish"),
+      reviewList: document.getElementById("reviewList"), saveStatus: document.getElementById("saveStatus"),
+      leaderboardList: document.getElementById("leaderboardList"), refreshLeaderboard: document.getElementById("refreshLeaderboardBtn"), attemptCount: document.getElementById("attemptCount"),
+      totalXPMetric: document.getElementById("totalXPMetric"), rankMetric: document.getElementById("rankMetric"), bestStreakMetric: document.getElementById("bestStreakMetric"),
+      shop: document.getElementById("shop"),
+      teacherAccess: document.getElementById("teacherAccessBtn"),
+      teacherModal: document.getElementById("teacherModal"),
+      teacherLoginBox: document.getElementById("teacherLoginBox"),
+      teacherSettingsBox: document.getElementById("teacherSettingsBox"),
+      teacherPasswordInput: document.getElementById("teacherPasswordInput"),
+      teacherUnlock: document.getElementById("teacherUnlockBtn"),
+      teacherCancel: document.getElementById("teacherCancelBtn"),
+      teacherClose: document.getElementById("teacherCloseBtn"),
+      teacherLoginStatus: document.getElementById("teacherLoginStatus"),
+      teacherStatus: document.getElementById("teacherStatus"),
+      teacherSaveUrl: document.getElementById("teacherSaveUrl"),
+      teacherLeaderboardUrl: document.getElementById("teacherLeaderboardUrl"),
+      teacherPasswordChange: document.getElementById("teacherPasswordChange"),
+      teacherSaveSettings: document.getElementById("teacherSaveSettingsBtn"),
+      teacherTestLeaderboard: document.getElementById("teacherTestLeaderboardBtn"),
+      teacherExportConfig: document.getElementById("teacherExportConfigBtn"),
+      teacherClearSettings: document.getElementById("teacherClearSettingsBtn"),
+      teacherConfigOutput: document.getElementById("teacherConfigOutput")
     };
 
-    const state = { inventory: JSON.parse(localStorage.getItem("mathArenaInventory") || "[]"), quiz: [], index: 0, score: 0, xp: 0, level: 1, streak: 0, bestStreak: 0, questionHistory: [], secondsLeft: 0, totalSeconds: 0, timer: null, difficultyLevel: 1, tabSwitches: 0, copyAttempts: 0, rightClickAttempts: 0, activePowers: [], secondChanceAvailable: false, streakShieldAvailable: false, doubleXPActive: false, secondChanceUsedThisQuestion: false };
+    const state = {
+      quiz: [], index: 0, score: 0, xp: 0, streak: 0, bestStreak: 0, lives: 3,
+      questionHistory: [], secondsLeft: 0, timer: null, difficultyLevel: 1,
+      tabSwitches: 0, copyAttempts: 0, rightClickAttempts: 0, mission: "dojo",
+      activePowers: [], secondChanceAvailable: false, streakShieldAvailable: false, doubleXPQuestions: 0,
+      shadowCloneAvailable: false, timeFreezeAvailable: false, questionLocked: false, currentBoss: false,
+      resultSaved: false, xpAwarded: false
+    };
 
     let audioCtx = null;
     function ensureAudio(){ const AC = window.AudioContext || window.webkitAudioContext; if(!AC) return; if(!audioCtx) audioCtx = new AC(); if(audioCtx.state === "suspended") audioCtx.resume(); }
     function beep(freq, duration = 0.12, type = "sine"){ if(!audioCtx) return; const o = audioCtx.createOscillator(); const g = audioCtx.createGain(); o.type = type; o.frequency.value = freq; g.gain.value = 0.08; o.connect(g); g.connect(audioCtx.destination); o.start(); g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration); o.stop(audioCtx.currentTime + duration); }
-    const sound = { tick:()=>beep(520,.08,"square"), go:()=>{beep(740); setTimeout(()=>beep(980),120);}, correct:()=>{beep(660); setTimeout(()=>beep(880),110);}, wrong:()=>beep(180,.25,"sawtooth"), finish:()=>{beep(523); setTimeout(()=>beep(659),110); setTimeout(()=>beep(784),220);} };
+    const sound = { tick:()=>beep(520,.08,"square"), go:()=>{beep(740); setTimeout(()=>beep(980),120);}, correct:()=>{beep(660); setTimeout(()=>beep(880),110);}, wrong:()=>beep(180,.25,"sawtooth"), boss:()=>{beep(220,.18,"sawtooth"); setTimeout(()=>beep(330,.18,"sawtooth"),130);}, finish:()=>{beep(523); setTimeout(()=>beep(659),110); setTimeout(()=>beep(784),220);} };
 
     function makeQuestion(topic, text, correct, wrong, explanation, difficulty = 1, skill = "General"){ return { topic, text, correct: String(correct), wrong: wrong.map(String), explanation, difficulty, skill }; }
     function buildQuestions(){
       const bank = { exam: [], number: [], fractions: [], algebra: [], geometry: [], measurement: [], ratio: [], statistics: [] };
-      bank.exam = [
-        makeQuestion("Exam Practice", "How many Cayman quarters make 3 dollars?", 12, [3,25,75], "4 quarters make $1. 3 × 4 = 12."),
-        makeQuestion("Exam Practice", "Laura has 20 quarters. How many dollars is that?", "$5", ["$20","$4","$10"], "20 ÷ 4 = 5."),
-        makeQuestion("Exam Practice", "A baby weighs 7580 g. What is this in kg?", "7.58 kg", ["75.8 kg","0.758 kg","758 kg"], "Divide by 1000."),
-        makeQuestion("Exam Practice", "A snake is 762 cm long. What is this in metres?", "7.62 m", ["76.2 m","0.762 m","762 m"], "Divide by 100."),
-        makeQuestion("Exam Practice", "37 boxes each contain 27 tins. How many tins?", 999, [949,1009,888], "37 × 27 = 999."),
-        makeQuestion("Exam Practice", "50% of 820 is", 410, [82,205,420], "50% is half."),
-        makeQuestion("Exam Practice", "25% of 820 is", 205, [410,82,95], "25% is one quarter."),
-        makeQuestion("Exam Practice", "10% of 820 is", 82, [8.2,205,410], "Divide by 10."),
-        makeQuestion("Exam Practice", "A regular polygon with 10 sides is called a", "decagon", ["hexagon","octagon","pentagon"], "10 sides = decagon."),
-        makeQuestion("Exam Practice", "Simplify 4x + 3x", "7x", ["12x","x","7"], "Add like terms.")
-      ];
-      for(let i=1;i<=100;i++){
-        const a = 20+i, b = 2+(i%11); bank.number.push(makeQuestion("Number", `What is ${a} × ${b}?`, a*b, [a+b,a*b+b,a*(b-1)], `Multiply ${a} by ${b}.`, 1+(i%3), "Multiplication"));
-        const n = 1+(i%12), d = n+2+(i%9); bank.fractions.push(makeQuestion("Fractions", `What is ${n}/${d} as a decimal to 2 decimal places?`, (n/d).toFixed(2), [(n/(d+1)).toFixed(2),((n+1)/d).toFixed(2),(d/(n+1)).toFixed(2)], `Divide ${n} by ${d}.`, 1+(i%3), "Fractions to decimals"));
-        const x = 2+(i%24), c = 5+i; bank.algebra.push(makeQuestion("Algebra", `Solve: x + ${c} = ${x+c}`, x, [x+1,x-1,x+c], `Subtract ${c}.`, 1+(i%3), "Solving equations"));
-        const side = 3+i; bank.geometry.push(makeQuestion("Geometry", `Area of a square with side ${side} cm?`, `${side*side} cm²`, [`${side*4} cm²`,`${side*2} cm²`,`${side+side} cm²`], "Area = side × side.", 1+(i%3), "Area"));
-        const cm = 120+i*7; bank.measurement.push(makeQuestion("Measurement", `Convert ${cm} cm to metres.`, `${(cm/100).toFixed(2)} m`, [`${(cm/10).toFixed(2)} m`,`${cm*100} m`,`${(cm/1000).toFixed(3)} m`], "Divide by 100.", 1+(i%3), "Unit conversion"));
-        const p1 = 1+(i%5), p2 = 2+(i%7), multi = 4+(i%10), total = (p1+p2)*multi; bank.ratio.push(makeQuestion("Ratio", `${total} is shared in the ratio ${p1}:${p2}. What is the smaller share?`, Math.min(p1,p2)*multi, [Math.max(p1,p2)*multi,multi,total-multi], "Find one part, then multiply.", 1+(i%3), "Ratio sharing"));
-        const v1 = 4+i, v2 = 6+i, v3 = 8+i, v4 = 10+i, mean = ((v1+v2+v3+v4)/4).toFixed(1); bank.statistics.push(makeQuestion("Statistics", `Find the mean of ${v1}, ${v2}, ${v3}, ${v4}.`, mean, [((v1+v2+v3+v4)/3).toFixed(1),((v1+v2+v3+v4)/5).toFixed(1),String(v1+v2+v3+v4)], "Add and divide by 4.", 1+(i%3), "Mean average"));
+      const add = (key, topic, text, correct, wrong, explanation, difficulty, skill) => bank[key].push(makeQuestion(topic, text, correct, wrong, explanation, difficulty, skill));
+
+      [
+        ["How many Cayman quarters make 3 dollars?", 12, [3,25,75], "4 quarters make $1. 3 × 4 = 12.", 1, "Money"],
+        ["Laura has 20 quarters. How many dollars is that?", "$5", ["$20","$4","$10"], "20 ÷ 4 = 5.", 1, "Money"],
+        ["A baby weighs 7580 g. What is this in kg?", "7.58 kg", ["75.8 kg","0.758 kg","758 kg"], "Divide by 1000.", 1, "Unit conversion"],
+        ["37 boxes each contain 27 tins. How many tins?", 999, [949,1009,888], "37 × 27 = 999.", 2, "Multiplication"],
+        ["A jacket costs $48 after a 20% discount. What was the original price?", "$60", ["$57.60","$38.40","$68"], "$48 is 80% of the original, so 48 ÷ 0.8 = 60.", 4, "Reverse percentages"],
+        ["The mean of 6 numbers is 14. Five numbers total 65. What is the sixth number?", 19, [14,9,20], "Six numbers total 84. 84 − 65 = 19.", 3, "Mean average"],
+        ["Solve: 3x − 7 = 26", 11, [6,9,33], "Add 7, then divide by 3.", 2, "Linear equations"],
+        ["The angles in a triangle are x, 2x and 3x. What is x?", "30°", ["45°","60°","90°"], "Angles total 180°. 6x = 180, so x = 30°.", 3, "Angles"]
+      ].forEach(q => add("exam", "Exam Practice", q[0], q[1], q[2], q[3], q[4], q[5]));
+
+      [
+        ["James is going to make concrete mix.\nCement, sand and gravel are mixed in the ratio 1:3:5 by weight.\nJames wants to make 180 kg.\nHe has 15 kg cement, 85 kg sand and 100 kg gravel.\nDoes he have enough?", "No, he does not have enough cement", ["Yes, he has enough of everything","No, he does not have enough sand","No, he does not have enough gravel"], "There are 9 parts. 180 ÷ 9 = 20 kg per part. He needs 20 kg cement.", 4, "Ratio with limiting ingredients"],
+        ["Purple paint is made using 2 parts red paint and 3 parts blue paint.\nAdam has 500 ml red paint and 850 ml blue paint.\nWhat is the maximum volume of purple paint he can make?", "1250 ml", ["1350 ml","1416 ml","1500 ml"], "Red is limiting. 2 parts = 500 ml, so 1 part = 250 ml. Total = 5 × 250 = 1250 ml.", 4, "Ratio with limiting ingredients"],
+        ["Green paint is made using 4 parts yellow paint and 1 part blue paint.\nMia has 900 ml yellow paint and 300 ml blue paint.\nWhat is the maximum volume she can make?", "1125 ml", ["1200 ml","1500 ml","1000 ml"], "Yellow is limiting. 4 parts = 900 ml, so 1 part = 225 ml. Total = 5 × 225 = 1125 ml.", 4, "Ratio with limiting ingredients"],
+        ["A metal alloy uses copper:zinc in the ratio 5:2.\nThere are 1200 g copper and 600 g zinc.\nWhat is the maximum mass of alloy that can be made?", "1680 g", ["1800 g","1440 g","2100 g"], "Copper is limiting. 5 parts = 1200 g, so 1 part = 240 g. Total = 7 × 240 = 1680 g.", 4, "Ratio with limiting ingredients"]
+      ].forEach(q => { add("ratio", "Ratio", q[0], q[1], q[2], q[3], q[4], q[5]); add("exam", "Exam Practice", q[0], q[1], q[2], q[3], q[4], q[5]); });
+
+      for(let i=1;i<=95;i++){
+        const a = 8+i, b = 2+(i%12), c = 15+(i%35);
+        add("number","Number",`Easy: What is ${a} + ${c}?`,a+c,[a+c+1,a+c-2,a*2],`Add ${a} and ${c}.`,1,"Addition");
+        add("number","Number",`Medium: What is ${a} × ${b}?`,a*b,[a+b,a*b+b,a*(b-1)],`Multiply ${a} by ${b}.`,2,"Multiplication");
+        add("number","Number",`Hard: Calculate ${a} + ${b} × ${c}.`,a+b*c,[(a+b)*c,a*b+c,a+b*c+b],"Multiply before adding.",3,"Order of operations");
+        const packs=3+(i%8), per=12+(i%9), used=7+(i%10);
+        add("number","Number",`Challenge: ${packs} packs have ${per} cards each. ${used} cards are used. How many are left?`,packs*per-used,[packs+per-used,packs*(per-used),packs*per+used],"Multiply first, then subtract.",4,"Multi-step arithmetic");
+
+        const n=1+(i%9), d=n+3+(i%8);
+        add("fractions","Fractions",`Easy: What is ${n}/${d} as a decimal to 2 decimal places?`,(n/d).toFixed(2),[(n/(d+1)).toFixed(2),((n+1)/d).toFixed(2),(d/(n+1)).toFixed(2)],`Divide ${n} by ${d}.`,1,"Fractions to decimals");
+        const amount=80+i*4, pct=[10,20,25,50][i%4];
+        add("fractions","Fractions",`Medium: What is ${pct}% of ${amount}?`,amount*pct/100,[amount/pct,amount-pct,amount*(pct+5)/100],`${pct}% means ${pct}/100 of the amount.`,2,"Percentages");
+        const original=40+i, inc=[10,15,20,25][i%4], newVal=original*(100+inc)/100;
+        add("fractions","Fractions",`Challenge: A price increases by ${inc}% to $${newVal.toFixed(2)}. What was the original price?`,`$${original}`,[`$${(newVal-inc).toFixed(2)}`,`$${(original+inc).toFixed(2)}`,`$${(newVal*inc/100).toFixed(2)}`],`Divide by ${(100+inc)/100}.`,4,"Reverse percentages");
+
+        const x=2+(i%20), k=5+i;
+        add("algebra","Algebra",`Easy: Simplify ${x}x + ${b}x.`,`${x+b}x`,[`${x*b}x`,`${x+b}`,`${Math.abs(x-b)}x`],"Add the coefficients.",1,"Collecting like terms");
+        add("algebra","Algebra",`Medium: Solve x + ${k} = ${x+k}.`,x,[x+1,x-1,x+k],`Subtract ${k}.`,2,"Solving equations");
+        add("algebra","Algebra",`Hard: Solve ${b}x + ${k} = ${b*x+k}.`,x,[x+b,x-1,k],`Subtract ${k}, then divide by ${b}.`,3,"Linear equations");
+        const m=2+(i%5), inner=3+(i%8), rhs=m*(x+inner);
+        add("algebra","Algebra",`Challenge: Solve ${m}(x + ${inner}) = ${rhs}.`,x,[x+inner,rhs/m,x-1],`Divide by ${m}, then subtract ${inner}.`,4,"Brackets and equations");
+
+        const side=3+i, length=8+(i%20), width=3+(i%12), base=6+(i%18), height=4+(i%10), sides=5+(i%8);
+        add("geometry","Geometry",`Easy: Area of a square with side ${side} cm?`,`${side*side} cm²`,[`${side*4} cm²`,`${side*2} cm²`,`${side+side} cm²`],"Area = side × side.",1,"Area");
+        add("geometry","Geometry",`Medium: Perimeter of a rectangle ${length} cm by ${width} cm?`,`${2*(length+width)} cm`,[`${length*width} cm`,`${length+width} cm`,`${2*length+width} cm`],"Perimeter = 2(length + width).",2,"Perimeter");
+        add("geometry","Geometry",`Hard: Area of a triangle with base ${base} cm and height ${height} cm?`,`${base*height/2} cm²`,[`${base*height} cm²`,`${base+height} cm²`,`${2*(base+height)} cm²`],"Triangle area = 1/2 × base × height.",3,"Triangle area");
+        add("geometry","Geometry",`Challenge: Sum of interior angles of a ${sides}-sided polygon?`,`${(sides-2)*180}°`,[`${sides*180}°`,`${(sides-1)*180}°`,`${(sides-2)*90}°`],"Interior angle sum = (n − 2) × 180°.",4,"Polygon angles");
+
+        const cm=120+i*7, kg=2+(i%10), g=250+(i%4)*125, speed=30+(i%40), time=2+(i%4);
+        add("measurement","Measurement",`Easy: Convert ${cm} cm to metres.`,`${(cm/100).toFixed(2)} m`,[`${(cm/10).toFixed(2)} m`,`${cm*100} m`,`${(cm/1000).toFixed(3)} m`],"Divide by 100.",1,"Unit conversion");
+        add("measurement","Measurement",`Medium: Convert ${kg} kg ${g} g to grams.`,`${kg*1000+g} g`,[`${kg*100+g} g`,`${kg+g} g`,`${kg*1000-g} g`],"1 kg = 1000 g.",2,"Mass conversion");
+        add("measurement","Measurement",`Hard: A cyclist travels at ${speed} km/h for ${time} hours. How far?`,`${speed*time} km`,[`${speed+time} km`,`${speed/time} km`,`${speed-time} km`],"Distance = speed × time.",3,"Speed distance time");
+
+        const p1=1+(i%5), p2=2+(i%7), multi=4+(i%10), total=(p1+p2)*multi;
+        add("ratio","Ratio",`Easy: Which ratio is equivalent to ${p1}:${p2}?`,`${p1*2}:${p2*2}`,[`${p1+2}:${p2+2}`,`${p2}:${p1}`,`${p1}:${p2*2}`],"Multiply both parts by the same number.",1,"Equivalent ratios");
+        add("ratio","Ratio",`Medium: ${total} is shared in the ratio ${p1}:${p2}. What is the smaller share?`,Math.min(p1,p2)*multi,[Math.max(p1,p2)*multi,multi,total-multi],"Find one part, then multiply.",2,"Ratio sharing");
+        const redParts=1+(i%4), blueParts=2+(i%5), onePart=50+(i%8)*25, red=redParts*onePart, blue=blueParts*onePart+100+(i%3)*50;
+        add("ratio","Ratio",`Challenge: Paint is mixed in the ratio ${redParts}:${blueParts}.\nThere are ${red} ml of the first colour and ${blue} ml of the second colour.\nWhat is the maximum volume?`,`${(redParts+blueParts)*onePart} ml`,[`${red+blue} ml`,`${(redParts+blueParts)*onePart+100} ml`,`${(redParts+blueParts-1)*onePart} ml`],"The first colour is limiting. Find one part, then total parts.",4,"Ratio with limiting ingredients");
+
+        const v1=4+i, v2=6+i, v3=8+i, v4=10+i, mean=((v1+v2+v3+v4)/4).toFixed(1);
+        add("statistics","Statistics",`Easy: Find the range of ${v1}, ${v2}, ${v3}, ${v4}.`,v4-v1,[v4+v1,v3-v2,v2-v1],"Range = largest − smallest.",1,"Range");
+        add("statistics","Statistics",`Medium: Find the mean of ${v1}, ${v2}, ${v3}, ${v4}.`,mean,[((v1+v2+v3+v4)/3).toFixed(1),((v1+v2+v3+v4)/5).toFixed(1),String(v1+v2+v3+v4)],"Add and divide by 4.",2,"Mean average");
+        const tMean=10+(i%12), known=tMean*5-x;
+        add("statistics","Statistics",`Challenge: The mean of 5 numbers is ${tMean}. Four numbers total ${known}. What is the fifth?`,x,[tMean,Math.round(known/4),x+5],`Five numbers total ${tMean*5}. Subtract ${known}.`,4,"Missing value from mean");
       }
       return bank;
     }
     const questionBank = buildQuestions();
 
     function shuffle(arr){ const copy=[...arr]; for(let i=copy.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [copy[i],copy[j]]=[copy[j],copy[i]]; } return copy; }
-    function getPool(topic){ return topic === "mixed" ? Object.values(questionBank).flat() : (questionBank[topic] || []); }
+    function missionName(m){ return ({dojo:"Training Dojo",speed:"Speed Trial",survival:"Survival Mode",boss:"Boss Rush",examQuest:"Exam Quest",ratioNinja:"Ratio Ninja"})[m] || "Training Dojo"; }
+    function getPool(topic, mission){
+      if(mission === "ratioNinja") return questionBank.ratio;
+      if(mission === "examQuest") return [...questionBank.exam, ...questionBank.ratio, ...questionBank.fractions, ...questionBank.algebra];
+      return topic === "mixed" ? Object.values(questionBank).flat() : (questionBank[topic] || []);
+    }
     function formatTime(sec){ sec=Math.max(0,sec); return `${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}`; }
     function trustScore(){ return Math.max(0,100-state.tabSwitches*12-state.copyAttempts*8-state.rightClickAttempts*4); }
     function getBand(p){ if(p>=95)return"GDS+"; if(p>=85)return"GDS"; if(p>=75)return"EXS+"; if(p>=65)return"EXS"; if(p>=50)return"WTS+"; if(p>=40)return"WTS"; return"N"; }
     function bandClass(band){ return "band-" + band.replace("+","-plus"); }
     function nextBand(band){ const order=["N","WTS","WTS+","EXS","EXS+","GDS","GDS+"]; const i=order.indexOf(band); return i < order.length-1 ? order[i+1] : "GDS+"; }
+    function levelFromXP(xp){ return Math.max(1, Math.floor(Number(xp || 0) / 150) + 1); }
+    function rankFromLevel(level){
+      if(level >= 30) return "Grandmaster";
+      if(level >= 24) return "Shadow Ninja";
+      if(level >= 18) return "Black Belt";
+      if(level >= 13) return "Red Belt";
+      if(level >= 9) return "Blue Belt";
+      if(level >= 6) return "Green Belt";
+      if(level >= 3) return "Yellow Belt";
+      return "White Belt";
+    }
+
+    function warnIfOpenedFromZip(){
+      const href = decodeURIComponent(window.location.href || "");
+      if(href.includes(".zip") || href.includes("/Temp/") || href.includes("\\Temp\\")){
+        console.warn("Extract the ZIP first. Opening from a temporary ZIP folder can make updates look inconsistent.");
+      }
+    }
+
     function toast(msg){ el.toast.textContent=msg; el.toast.classList.remove("hidden"); setTimeout(()=>el.toast.classList.add("hidden"),2200); }
-    function setStatus(msg, isError=false){ el.saveStatus.textContent=msg; el.saveStatus.style.background = isError ? "#fee2e2" : "#eff6ff"; el.saveStatus.style.color = isError ? "#991b1b" : "#1e3a8a"; el.saveStatus.classList.remove("hidden"); }
+    function setStatus(msg, isError=false, isSuccess=false){ el.saveStatus.textContent=msg; el.saveStatus.className = "status-box" + (isError ? " error-box" : "") + (isSuccess ? " success-box" : ""); el.saveStatus.classList.remove("hidden"); }
+    function escapeText(value){ return String(value ?? "").replace(/[&<>'"]/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[char])); }
+
+    function playerKey(){
+      const name = (el.name.value.trim().toLowerCase() || "guest").replace(/[^a-z0-9]+/g,"-");
+      const klass = (el.className.value.trim().toLowerCase() || "class").replace(/[^a-z0-9]+/g,"-");
+      return `mathArenaNinja:${klass}:${name}`;
+    }
+    function loadProfile(){
+      const key = playerKey();
+      const p = JSON.parse(localStorage.getItem(key) || "{}");
+      return { key, totalXP:Number(p.totalXP||0), attempts:Number(p.attempts||0), bestStreak:Number(p.bestStreak||0), inventory:Array.isArray(p.inventory)?p.inventory:[], titles:Array.isArray(p.titles)?p.titles:[] };
+    }
+    function saveProfile(p){ localStorage.setItem(p.key, JSON.stringify(p)); return p; }
+    function awardProfileXP(payload){
+      const p = loadProfile();
+      const before = levelFromXP(p.totalXP);
+      p.totalXP += Number(payload.XP || 0);
+      p.attempts += 1;
+      p.bestStreak = Math.max(p.bestStreak, payload.BestStreak || 0);
+      if(payload.Percentage >= 95 && !p.titles.includes("Perfect Strike")) p.titles.push("Perfect Strike");
+      if(payload.BestStreak >= 10 && !p.titles.includes("Combo Master")) p.titles.push("Combo Master");
+      saveProfile(p);
+      const after = levelFromXP(p.totalXP);
+      if(after > before) showLevelUp(after, rankFromLevel(after));
+      return p;
+    }
+    function showLevelUp(level, rank){
+      const wrap=document.createElement("div");
+      wrap.className="level-up-flash";
+      wrap.innerHTML=`<div class="level-up-card"><h1>⚡ LEVEL UP!</h1><p style="font-size:24px;font-weight:900;">Level ${level}</p><p>🏆 ${escapeText(rank)}</p></div>`;
+      document.body.appendChild(wrap);
+      setTimeout(()=>wrap.remove(),1500);
+    }
 
     function startGame(){
-      ensureAudio(); const name=el.name.value.trim(), className=el.className.value.trim(), count=Number(el.count.value), minutes=Number(el.time.value);
-      if(!name) return alert("Enter your name."); if(!className) return alert("Enter your class."); if(!count||count<1) return alert("Enter number of questions."); if(!minutes||minutes<1) return alert("Enter time.");
-      const pool=getPool(el.topic.value); state.quiz=buildAdaptiveQuiz(pool,Math.min(count,pool.length)); state.activePowers=loadActivePowers(); state.secondChanceAvailable=state.activePowers.includes("Second Chance"); state.streakShieldAvailable=state.activePowers.includes("Streak Shield"); state.doubleXPActive=state.activePowers.includes("Double XP Boost"); state.secondChanceUsedThisQuestion=false;
-      state.index=0; state.score=0; state.xp=0; state.level=1; state.streak=0; state.bestStreak=0; state.secondsLeft=minutes*60; state.totalSeconds=minutes*60; state.tabSwitches=0; state.copyAttempts=0; state.rightClickAttempts=0; state.questionHistory=[]; state.difficultyLevel=1;
+      ensureAudio();
+      const name=el.name.value.trim(), klass=el.className.value.trim(), count=Number(el.count.value), minutes=Number(el.time.value);
+      if(!name) return alert("Enter your name.");
+      if(!klass) return alert("Enter your class.");
+      if(!count||count<1) return alert("Enter number of questions.");
+      if(!minutes||minutes<1) return alert("Enter time.");
+      state.mission = el.mission.value;
+      const pool = getPool(el.topic.value, state.mission);
+      state.quiz = buildAdaptiveQuiz(pool, Math.min(count, pool.length), state.mission);
+      const profile = loadProfile();
+      state.activePowers = [...profile.inventory];
+      state.secondChanceAvailable = consumeStartPower("Second Chance");
+      state.streakShieldAvailable = consumeStartPower("Streak Shield");
+      state.shadowCloneAvailable = consumeStartPower("Shadow Clone");
+      state.timeFreezeAvailable = consumeStartPower("Time Freeze");
+      state.doubleXPQuestions = consumeStartPower("Double XP Scroll") ? 5 : 0;
+      profile.inventory = state.activePowers;
+      saveProfile(profile);
+      const selectedDifficulty = el.difficulty.value;
+      Object.assign(state,{ index:0, score:0, xp:0, streak:0, bestStreak:0, lives:3, questionHistory:[], secondsLeft:minutes*60, tabSwitches:0, copyAttempts:0, rightClickAttempts:0, difficultyLevel:selectedDifficulty==="auto"?1:Number(selectedDifficulty), questionLocked:false, currentBoss:false, resultSaved:false, xpAwarded:false });
+      if(state.mission === "speed") state.secondsLeft = Math.min(state.secondsLeft, Math.max(60, count*20));
       el.setup.classList.add("hidden"); el.result.classList.add("hidden"); countdown();
     }
+    function consumeStartPower(name){
+      const idx = state.activePowers.indexOf(name);
+      if(idx >= 0){ state.activePowers.splice(idx,1); return true; }
+      return false;
+    }
     function countdown(){ let count=3; el.countdown.textContent=count; el.countdown.classList.remove("hidden"); sound.tick(); const id=setInterval(()=>{ count--; if(count>0){el.countdown.textContent=count; sound.tick();} else if(count===0){el.countdown.textContent="GO!"; sound.go();} else {clearInterval(id); el.countdown.classList.add("hidden"); el.quiz.classList.remove("hidden"); startTimer(); showQuestion();}},1000); }
-    function buildAdaptiveQuiz(pool,count){ return shuffle(pool.map((q,index)=>({...q,originalIndex:index}))).slice(0,count); }
-    function chooseNextAdaptiveQuestion(){ if(state.index>=state.quiz.length-1)return; const remaining=state.quiz.slice(state.index+1); const bestIndex=remaining.findIndex(q=>q.difficulty===state.difficultyLevel); if(bestIndex===-1)return; const actual=state.index+1+bestIndex; [state.quiz[state.index+1],state.quiz[actual]]=[state.quiz[actual],state.quiz[state.index+1]]; }
-    function updateAdaptiveDifficulty(wasCorrect){ if(wasCorrect && state.streak>=3) state.difficultyLevel=Math.min(3,state.difficultyLevel+1); if(!wasCorrect) state.difficultyLevel=Math.max(1,state.difficultyLevel-1); }
-    function getDifficultyName(level){ if(level>=3)return"Hard"; if(level===2)return"Medium"; return"Easy"; }
+
+    function buildAdaptiveQuiz(pool,count,mission){
+      const selected = el.difficulty.value;
+      let enriched = pool.map((q,index)=>({...q,originalIndex:index}));
+      if(mission === "boss") enriched = enriched.sort((a,b)=>(b.difficulty||1)-(a.difficulty||1));
+      if(selected !== "auto"){
+        const target=Number(selected);
+        const exact=shuffle(enriched.filter(q=>Number(q.difficulty||1)===target));
+        const nearby=shuffle(enriched.filter(q=>Number(q.difficulty||1)!==target)).sort((a,b)=>Math.abs((a.difficulty||1)-target)-Math.abs((b.difficulty||1)-target));
+        return [...exact,...nearby].slice(0,count);
+      }
+      const buckets={1:[],2:[],3:[],4:[]};
+      shuffle(enriched).forEach(q=>buckets[Math.min(4,Math.max(1,Number(q.difficulty||1)))].push(q));
+      const targets=[];
+      for(let i=0;i<count;i++){ const r=i/Math.max(1,count-1); targets.push(r<.22?1:r<.52?2:r<.78?3:4); }
+      if(mission==="boss") targets.forEach((_,i)=>{ if((i+1)%3===0) targets[i]=4; });
+      const result=[];
+      const take=(level)=>{ if(buckets[level].length) return buckets[level].pop(); const fallback=[4,3,2,1].find(l=>buckets[l].length); return fallback?buckets[fallback].pop():null; };
+      targets.forEach(t=>{ const q=take(t); if(q) result.push(q); });
+      return result.slice(0,count);
+    }
+    function isBossQuestion(){
+      if(state.mission==="boss") return (state.index+1)%3===0 || (state.quiz[state.index]?.difficulty>=4);
+      if(state.mission==="examQuest") return (state.index+1)%5===0;
+      return (state.index+1)%5===0 && state.index>0;
+    }
     function startTimer(){ clearInterval(state.timer); state.timer=setInterval(()=>{ state.secondsLeft--; el.timerText.textContent=formatTime(state.secondsLeft); if(state.secondsLeft<=0) finishGame(); },1000); }
 
     function showQuestion(){
-      const q=state.quiz[state.index], total=state.quiz.length; el.questionPosition.textContent=`Question ${state.index+1} of ${total}`; el.topicText.textContent=q.topic; el.trustText.textContent=`Trust: ${trustScore()}%`; el.progressBar.style.width=`${(state.index/total)*100}%`; el.timerText.textContent=formatTime(state.secondsLeft); el.xpText.textContent=`XP: ${state.xp}`; el.levelText.textContent=`Level: ${state.level}`; el.streakText.textContent=`Streak: ${state.streak}`; el.difficultyText.textContent=`Difficulty: ${getDifficultyName(q.difficulty || state.difficultyLevel)}`; el.questionText.textContent=q.text; el.feedback.textContent=""; state.secondChanceUsedThisQuestion=false;
-      const answers=shuffle([{text:q.correct,correct:true},...q.wrong.map(w=>({text:w,correct:false}))]); const shapes=["▲","◆","●","■"]; el.answers.innerHTML=""; answers.forEach((ans,i)=>{ const btn=document.createElement("button"); btn.className=`answer-btn answer-${i}`; btn.innerHTML=`<span class="shape">${shapes[i]}</span><span>${escapeText(ans.text)}</span>`; btn.onclick=()=>answer(btn,ans.correct,q); el.answers.appendChild(btn); });
+      const q=state.quiz[state.index], total=state.quiz.length;
+      state.questionLocked=false; state.currentBoss=isBossQuestion();
+      if(state.currentBoss) sound.boss();
+      el.questionCard.classList.toggle("boss", state.currentBoss);
+      el.questionPosition.textContent=`Question ${state.index+1} of ${total}`;
+      el.missionText.textContent=missionName(state.mission);
+      el.topicText.textContent=q.topic;
+      el.trustText.textContent=`Trust: ${trustScore()}%`;
+      el.livesText.classList.toggle("hidden", state.mission!=="survival");
+      el.livesText.textContent=`Lives: ${"❤️".repeat(state.lives)}${"🖤".repeat(3-state.lives)}`;
+      el.progressBar.style.width=`${(state.index/total)*100}%`;
+      el.timerText.textContent=formatTime(state.secondsLeft);
+      const p=loadProfile(), lvl=levelFromXP(p.totalXP+state.xp);
+      el.xpText.textContent=`Mission XP: ${state.xp}`;
+      el.levelText.textContent=`Level: ${lvl}`;
+      el.rankText.textContent=rankFromLevel(lvl);
+      el.streakText.textContent=`Streak: ${state.streak}`;
+      el.difficultyText.textContent=`Difficulty: ${getDifficultyName(q.difficulty)}`;
+      el.questionText.textContent=q.text;
+      el.feedback.textContent=state.currentBoss ? "🐉 Boss question! Double XP." : "";
+      el.comboFill.style.width=`${Math.min(100,state.streak*12)}%`;
+      renderPowerbar();
+      const answers=shuffle([{text:q.correct,correct:true},...q.wrong.map(w=>({text:w,correct:false}))]);
+      const shapes=["▲","◆","●","■"];
+      el.answers.innerHTML="";
+      answers.forEach((ans,i)=>{ const btn=document.createElement("button"); btn.className=`answer-btn answer-${i}`; btn.dataset.correct=ans.correct?"1":"0"; btn.innerHTML=`<span class="shape">${shapes[i]}</span><span>${escapeText(ans.text)}</span>`; btn.onclick=()=>answer(btn,ans.correct,q); el.answers.appendChild(btn); });
     }
+    function renderPowerbar(){
+      const buttons = [
+        {name:"Shadow Clone", enabled:state.shadowCloneAvailable, action:"useShadowClone", label:"🥷 Shadow Clone"},
+        {name:"Time Freeze", enabled:state.timeFreezeAvailable, action:"useTimeFreeze", label:"❄️ Time Freeze"},
+        {name:"Second Chance", enabled:state.secondChanceAvailable, action:null, label:"🛟 Second Chance"},
+        {name:"Streak Shield", enabled:state.streakShieldAvailable, action:null, label:"🛡️ Streak Shield"},
+        {name:"Double XP", enabled:state.doubleXPQuestions>0, action:null, label:`⚡ Double XP ${state.doubleXPQuestions?`(${state.doubleXPQuestions})`:""}`}
+      ];
+      el.powerbar.innerHTML=buttons.map(b=>`<button ${b.enabled&&!b.action?"disabled":""} ${b.enabled&&b.action?`onclick="${b.action}()"`:"disabled"}>${b.label}<br>${b.enabled?"Ready":"Empty"}</button>`).join("");
+    }
+    function useShadowClone(){
+      if(!state.shadowCloneAvailable) return;
+      const wrongButtons=[...el.answers.querySelectorAll("button")].filter(b=>b.dataset.correct==="0" && !b.disabled);
+      shuffle(wrongButtons).slice(0,2).forEach(b=>{ b.disabled=true; b.style.opacity=.35; });
+      state.shadowCloneAvailable=false; toast("Shadow Clone removed two answers!");
+      renderPowerbar();
+    }
+    function useTimeFreeze(){
+      if(!state.timeFreezeAvailable) return;
+      state.timeFreezeAvailable=false; clearInterval(state.timer); toast("Time frozen for 15 seconds!");
+      setTimeout(()=>{ if(!el.quiz.classList.contains("hidden")) startTimer(); },15000);
+      renderPowerbar();
+    }
+    function getDifficultyName(level){ if(level>=4)return"Challenge"; if(level===3)return"Hard"; if(level===2)return"Medium"; return"Easy"; }
+    function updateAdaptiveDifficulty(correct){ if(correct&&state.streak>=3) state.difficultyLevel=Math.min(4,state.difficultyLevel+1); if(!correct) state.difficultyLevel=Math.max(1,state.difficultyLevel-1); }
+    function chooseNextAdaptiveQuestion(){ if(state.index>=state.quiz.length-1)return; const best=state.quiz.slice(state.index+1).findIndex(q=>q.difficulty===state.difficultyLevel); if(best<0)return; const actual=state.index+1+best; [state.quiz[state.index+1],state.quiz[actual]]=[state.quiz[actual],state.quiz[state.index+1]]; }
 
     function answer(btn,correct,q){
-      const buttons=[...el.answers.querySelectorAll("button")]; buttons.forEach(b=>b.disabled=true); const selected=btn.innerText.replace(/[▲◆●■]/g,"").trim();
-      state.questionHistory.push({QuestionNumber:state.index+1,Topic:q.topic,Question:q.text,SelectedAnswer:selected,CorrectAnswer:q.correct,IsCorrect:correct,Explanation:q.explanation,Difficulty:q.difficulty||state.difficultyLevel,Skill:q.skill||"General"});
-      if(correct){ sound.correct(); btn.classList.add("correct"); state.score++; state.streak++; state.bestStreak=Math.max(state.bestStreak,state.streak); const baseXP=10+state.streak*2+(q.difficulty||1)*3; state.xp += state.doubleXPActive ? baseXP*2 : baseXP; if(state.xp>=state.level*100) state.level++; el.feedback.textContent=state.streak>=3 ? `🔥 Correct! ${state.streak} streak! Difficulty may increase.` : "✅ Correct!"; }
-      else { sound.wrong(); btn.classList.add("wrong"); if(state.secondChanceAvailable && !state.secondChanceUsedThisQuestion){ state.secondChanceAvailable=false; state.secondChanceUsedThisQuestion=true; removePower("Second Chance"); el.feedback.textContent="🛟 Second Chance used! Try again."; setTimeout(()=>{btn.disabled=true; buttons.filter(b=>b!==btn).forEach(b=>b.disabled=false);},600); return; } if(state.streakShieldAvailable && state.streak>0){ state.streakShieldAvailable=false; removePower("Streak Shield"); el.feedback.textContent=el.mode.value==="learn" ? `🛡️ Streak Shield saved your streak. Correct answer: ${q.correct}. ${q.explanation}` : "🛡️ Streak Shield saved your streak."; } else { state.streak=0; el.feedback.textContent=el.mode.value==="learn" ? `❌ Correct answer: ${q.correct}. ${q.explanation}` : "❌ Answer recorded."; } }
-      updateAdaptiveDifficulty(correct); chooseNextAdaptiveQuestion(); setTimeout(()=>{ state.index++; state.index>=state.quiz.length ? finishGame() : showQuestion(); }, el.mode.value==="learn" ? 1600 : 700);
+      if(state.questionLocked) return;
+      state.questionLocked=true;
+      const buttons=[...el.answers.querySelectorAll("button")];
+      buttons.forEach(b=>b.disabled=true);
+      const selected=btn.innerText.replace(/[▲◆●■]/g,"").trim();
+      state.questionHistory.push({QuestionNumber:state.index+1,Topic:q.topic,Question:q.text,SelectedAnswer:selected,CorrectAnswer:q.correct,IsCorrect:correct,Explanation:q.explanation,Difficulty:q.difficulty,Skill:q.skill,IsBoss:state.currentBoss});
+      if(correct){
+        sound.correct(); btn.classList.add("correct"); state.score++; state.streak++; state.bestStreak=Math.max(state.bestStreak,state.streak);
+        let baseXP=10 + state.streak*2 + (q.difficulty||1)*4;
+        if(state.currentBoss) baseXP*=2;
+        if(state.mission==="speed") baseXP=Math.round(baseXP*1.25);
+        if(state.doubleXPQuestions>0){ baseXP*=2; state.doubleXPQuestions--; }
+        state.xp += baseXP;
+        const combo = state.streak>=10 ? "🐲 Dragon Combo!" : state.streak>=8 ? "🥷 Ninja Focus!" : state.streak>=5 ? "🔥 Fire Combo!" : state.streak>=3 ? "⚔️ Combo!" : "✅ Correct!";
+        el.feedback.textContent=`${combo} +${baseXP} XP`;
+      } else {
+        sound.wrong(); btn.classList.add("wrong");
+        if(state.secondChanceAvailable){
+          state.secondChanceAvailable=false; state.questionLocked=false; el.feedback.textContent="🛟 Second Chance! Try again.";
+          setTimeout(()=>{ btn.disabled=true; buttons.filter(b=>b!==btn).forEach(b=>b.disabled=false); renderPowerbar(); },600);
+          return;
+        }
+        if(state.streakShieldAvailable && state.streak>0){
+          state.streakShieldAvailable=false; el.feedback.textContent=el.mode.value==="learn" ? `🛡️ Streak saved. Correct answer: ${q.correct}. ${q.explanation}` : "🛡️ Streak saved.";
+        } else {
+          state.streak=0;
+          if(state.mission==="survival"){ state.lives--; if(state.lives<=0){ setTimeout(finishGame,900); return; } }
+          el.feedback.textContent=el.mode.value==="learn" ? `❌ Correct answer: ${q.correct}. ${q.explanation}` : "❌ Answer recorded.";
+        }
+      }
+      updateAdaptiveDifficulty(correct); chooseNextAdaptiveQuestion();
+      setTimeout(()=>{ state.index++; state.index>=state.quiz.length ? finishGame() : showQuestion(); }, el.mode.value==="learn" ? 1550 : 650);
     }
 
-    function finishGame(){ clearInterval(state.timer); sound.finish(); el.quiz.classList.add("hidden"); el.result.classList.remove("hidden"); const payload=buildPayload(); el.resultSummary.innerHTML=`<div class="pill-row"><span class="pill">Score: ${payload.Score}/${payload.Total}</span><span class="pill">${payload.Percentage}%</span><span class="pill ${bandClass(payload.Band)}">${payload.Band}</span><span class="pill">Target: ${payload.TargetBand}</span><span class="pill">XP: ${payload.XP}</span><span class="pill">Level: ${payload.Level}</span><span class="pill">Trust: ${payload.TrustScore}%</span></div>`; el.targetMessage.textContent=payload.TargetMessage; generateReflection(payload); renderReviewMode(); saveToLeaderboard(payload); renderLeaderboard(); renderShop(); }
+    function finishGame(){
+      clearInterval(state.timer); sound.finish();
+      el.quiz.classList.add("hidden"); el.result.classList.remove("hidden");
+      let payload=buildPayload();
+      if(!state.xpAwarded){ const p=awardProfileXP(payload); state.xpAwarded=true; payload={...payload,TotalXP:p.totalXP,PlayerLevel:levelFromXP(p.totalXP),ArenaRank:rankFromLevel(levelFromXP(p.totalXP)),Attempts:p.attempts,LifetimeBestStreak:p.bestStreak}; }
+      el.resultSummary.innerHTML=`<div class="pill-row"><span class="pill">Score: ${payload.Score}/${payload.Total}</span><span class="pill">${payload.Percentage}%</span><span class="pill ${bandClass(payload.Band)}">${payload.Band}</span><span class="pill">Earned XP: ${payload.XP}</span><span class="pill">Total XP: ${payload.TotalXP}</span><span class="pill rank-pill">${payload.ArenaRank}</span><span class="pill">Best Streak: ${payload.BestStreak}</span></div>`;
+      el.targetMessage.textContent=payload.TargetMessage;
+      generateReflection(payload); renderReviewMode(); saveToLeaderboard(payload); renderLeaderboard(); renderShop(); saveResult(true);
+    }
 
-    function renderReviewMode(){ const wrong=state.questionHistory.filter(q=>!q.IsCorrect); const reviewItems=wrong.length ? wrong : state.questionHistory.slice(0,3); if(!reviewItems.length){el.reviewList.innerHTML=`<p class="small">No questions to review yet.</p>`; return;} el.reviewList.innerHTML=reviewItems.slice(0,8).map(item=>`<div class="review-item"><strong>${item.IsCorrect ? "✅" : "❌"} ${escapeText(item.Question)}</strong><br><span class="small">Skill: ${escapeText(item.Skill)} • Difficulty: ${escapeText(getDifficultyName(item.Difficulty))}</span><br><br>Your answer: <strong>${escapeText(item.SelectedAnswer)}</strong><br>Correct answer: <strong>${escapeText(item.CorrectAnswer)}</strong><br><span class="small">${escapeText(item.Explanation)}</span></div>`).join(""); }
-    function generateReflection(payload){ const stars=[]; const wrong=state.questionHistory.filter(q=>!q.IsCorrect); const correct=state.questionHistory.filter(q=>q.IsCorrect); const stats=getTopicStats(); const weakest=getWeakestTopic(stats); const strongest=getStrongestTopic(stats); if(payload.Percentage>=85)stars.push(`You showed excellent understanding${strongest ? ` in ${strongest}` : ""}.`); else if(payload.Percentage>=65)stars.push(`You are developing a solid understanding${strongest ? ` in ${strongest}` : ""}.`); if(correct.length>0)stars.push(`You answered ${correct.length} question${correct.length===1?"":"s"} correctly.`); if(payload.BestStreak>=5)stars.push("You maintained strong focus and built a great answer streak."); else if(payload.BestStreak>=3)stars.push("Good concentration — you built a positive streak."); if(payload.TrustScore>=95)stars.push("You showed excellent independence and honesty."); while(stars.length<2)stars.push(`You completed the ${payload.Topic} quiz and kept trying.`); let wish=""; if(wrong.length>0 && weakest){const ex=wrong.find(q=>q.Topic===weakest)||wrong[0]; wish=`Focus on ${weakest}. Review this type of question: “${ex.Question}”. Correct answer: ${ex.CorrectAnswer}.`; } else if(payload.Percentage<70) wish="Improve accuracy by checking your working carefully before choosing an answer."; else if(payload.Percentage<85) wish=`Work on speed and confidence so you can move from ${payload.Band} to ${payload.TargetBand}.`; else if(payload.TrustScore<85) wish="Stay fully focused and avoid distractions to maximise your trust score."; else wish=`Challenge yourself with harder problems to reach or maintain ${payload.TargetBand}.`; wish += ` Try to reach ${payload.TargetBand} next.`; el.star1.value=stars[0]; el.star2.value=stars[1]; el.wish.value=wish; }
+    function buildPayload(){
+      const total=state.quiz.length||1, percentage=Math.round((state.score/total)*100), band=getBand(percentage), p=loadProfile(), level=levelFromXP(p.totalXP);
+      return { StudentName:el.name.value.trim(), Class:el.className.value.trim(), Mission:missionName(state.mission), Topic:el.topic.value, Mode:el.mode.value, Score:state.score, Total:total, Percentage:percentage, Band:band, TargetBand:nextBand(band), TargetMessage:band==="GDS+"?"Excellent mission. Keep explaining your methods clearly.":`Current band: ${band}. Next target: ${nextBand(band)}. Train the questions you found hardest.`, XP:state.xp, TotalXP:p.totalXP, PlayerLevel:level, ArenaRank:rankFromLevel(level), Attempts:p.attempts, BestStreak:state.bestStreak, LifetimeBestStreak:p.bestStreak, TrustScore:trustScore(), TabSwitches:state.tabSwitches, CopyAttempts:state.copyAttempts, RightClickAttempts:state.rightClickAttempts, Star1:el.star1.value, Star2:el.star2.value, Wish:el.wish.value, QuestionHistory:state.questionHistory, WrongQuestions:state.questionHistory.filter(q=>!q.IsCorrect), CompletedAt:new Date().toISOString() };
+    }
+    function buildSharePointPayload(){ const p=buildPayload(); return { Title:p.StudentName||"Math Result", StudentName:p.StudentName, Class:p.Class, Topic:p.Topic, Score:Number(p.Score), Total:Number(p.Total), Percentage:Number(p.Percentage), Band:p.Band, XP:Number(p.XP), Level:Number(p.PlayerLevel), TrustScore:Number(p.TrustScore), CompletedAt:p.CompletedAt, Star1:p.Star1, Star2:p.Star2, Wish:p.Wish, Data:JSON.stringify(p) }; }
     function getTopicStats(){ const stats={}; state.questionHistory.forEach(item=>{ if(!stats[item.Topic]) stats[item.Topic]={correct:0,total:0}; stats[item.Topic].total++; if(item.IsCorrect) stats[item.Topic].correct++; }); return stats; }
-    function getWeakestTopic(stats){ let weakest=null, lowest=Infinity; Object.entries(stats).forEach(([topic,data])=>{ const rate=data.correct/data.total; if(data.total>0 && rate<lowest){lowest=rate; weakest=topic;} }); return weakest; }
-    function getStrongestTopic(stats){ let strongest=null, highest=-1; Object.entries(stats).forEach(([topic,data])=>{ const rate=data.correct/data.total; if(data.total>0 && rate>highest){highest=rate; strongest=topic;} }); return strongest; }
+    function weakestTopic(stats){ let weakest=null, low=Infinity; Object.entries(stats).forEach(([t,d])=>{ const r=d.correct/d.total; if(r<low){low=r; weakest=t;} }); return weakest; }
+    function generateReflection(payload){
+      const wrong=state.questionHistory.filter(q=>!q.IsCorrect), correct=state.questionHistory.filter(q=>q.IsCorrect), weak=weakestTopic(getTopicStats());
+      el.star1.value = payload.BestStreak>=5 ? `You built a strong ninja streak of ${payload.BestStreak}.` : `You completed the ${payload.Mission} mission.`;
+      el.star2.value = correct.length ? `You answered ${correct.length} question${correct.length===1?"":"s"} correctly.` : "You kept trying through the mission.";
+      el.wish.value = wrong.length ? `Train next on ${weak}. Review: “${wrong[0].Question}”. Correct answer: ${wrong[0].CorrectAnswer}.` : `Challenge yourself with harder missions to reach ${payload.TargetBand}.`;
+    }
+    function renderReviewMode(){
+      const wrong=state.questionHistory.filter(q=>!q.IsCorrect), items=wrong.length?wrong:state.questionHistory.slice(0,3);
+      el.reviewList.innerHTML = items.length ? items.slice(0,8).map(item=>`<div class="review-item"><strong>${item.IsCorrect?"✅":"❌"} ${escapeText(item.Question)}</strong><br><span class="small">Skill: ${escapeText(item.Skill)} • Difficulty: ${escapeText(getDifficultyName(item.Difficulty))}</span><br><br>Your answer: <strong>${escapeText(item.SelectedAnswer)}</strong><br>Correct answer: <strong>${escapeText(item.CorrectAnswer)}</strong><br><span class="small">${escapeText(item.Explanation)}</span></div>`).join("") : `<p class="small">No questions to review yet.</p>`;
+    }
 
-    function buildPayload(){ const total=state.quiz.length||1; const percentage=Math.round((state.score/total)*100); const band=getBand(percentage); return { StudentName:el.name.value.trim(), Class:el.className.value.trim(), Topic:el.topic.value, Mode:el.mode.value, Score:state.score, Total:total, Percentage:percentage, Band:band, TargetBand:nextBand(band), TargetMessage:band==="GDS+" ? "Excellent work. Keep explaining your methods clearly." : `Current band: ${band}. Next target: ${nextBand(band)}. Practise the questions you found hardest.`, XP:state.xp, ActivePowers:state.activePowers, DoubleXPActive:state.doubleXPActive, Level:state.level, BestStreak:state.bestStreak, TrustScore:trustScore(), TabSwitches:state.tabSwitches, CopyAttempts:state.copyAttempts, RightClickAttempts:state.rightClickAttempts, Star1:el.star1.value, Star2:el.star2.value, Wish:el.wish.value, QuestionHistory:state.questionHistory, WrongQuestions:state.questionHistory.filter(q=>!q.IsCorrect), AdaptiveDifficultyEndedAt:getDifficultyName(state.difficultyLevel), CorrectQuestions:state.questionHistory.filter(q=>q.IsCorrect), TopicStats:getTopicStats(), CompletedAt:new Date().toISOString() }; }
-    function buildSharePointPayload(){ const p=buildPayload(); return { Title:p.StudentName || "Math Result", StudentName:p.StudentName, Class:p.Class, Topic:p.Topic, Score:Number(p.Score), Total:Number(p.Total), Percentage:Number(p.Percentage), Band:p.Band, XP:Number(p.XP), Level:Number(p.Level), TrustScore:Number(p.TrustScore), CompletedAt:p.CompletedAt, Star1:p.Star1, Star2:p.Star2, Wish:p.Wish, Data:JSON.stringify(p) }; }
-
-    function sortResults(a,b){ return b.Percentage-a.Percentage || b.Score-a.Score || b.XP-a.XP || (b.TrustScore||0)-(a.TrustScore||0); }
-    function getLeaderboard(){ return JSON.parse(localStorage.getItem("mathArenaLeaderboard")||"[]").sort(sortResults); }
-    function saveToLeaderboard(payload){ const list=getLeaderboard(); list.push(payload); list.sort(sortResults); localStorage.setItem("mathArenaLeaderboard",JSON.stringify(list.slice(0,20))); }
-    function loadActivePowers(){ return JSON.parse(localStorage.getItem("mathArenaInventory")||"[]"); }
-    function saveActivePowers(){ localStorage.setItem("mathArenaInventory",JSON.stringify(state.inventory)); }
-    function removePower(name){ const index=state.inventory.indexOf(name); if(index>=0) state.inventory.splice(index,1); saveActivePowers(); renderShop(); }
-    function renderShop(){ const items=[{name:"Double XP Boost",cost:100,desc:"Doubles XP for your next game."},{name:"Second Chance",cost:150,desc:"Retry one wrong answer once."},{name:"Streak Shield",cost:120,desc:"Protects your streak after one mistake."}]; const owned=state.inventory.reduce((acc,item)=>{acc[item]=(acc[item]||0)+1;return acc;},{}); el.shop.innerHTML=items.map(item=>`<div class="leader-row"><div>🧩</div><div><strong>${item.name}</strong><br><span class="small" style="color:#d1d5db;">${item.desc}<br>Cost: ${item.cost} XP • Owned: ${owned[item.name]||0}</span></div><button onclick="buyItem('${item.name}', ${item.cost})">Buy</button></div>`).join(""); }
-    function buyItem(name,cost){ if(state.xp<cost)return alert("Not enough XP"); state.xp-=cost; state.inventory.push(name); saveActivePowers(); toast(name+" unlocked!"); renderShop(); }
-    function renderLeaderboard(){ const list=getLeaderboard(); if(!list.length) el.leaderboardList.innerHTML=`<p class="small" style="color:#d1d5db;">No results saved yet.</p>`; else el.leaderboardList.innerHTML=list.slice(0,8).map((row,index)=>`<div class="leader-row"><div class="rank">${index+1}</div><div><strong>${escapeText(row.StudentName)}</strong><br><span class="small" style="color:#d1d5db;">${escapeText(row.Class)} • ${escapeText(row.Topic)} • ${row.Band}</span></div><div><strong>${row.Score}/${row.Total}</strong><br><span class="small" style="color:#d1d5db;">${row.Percentage}%</span></div></div>`).join(""); const attempts=list.length; const avg=attempts?Math.round(list.reduce((sum,item)=>sum+Number(item.Percentage||0),0)/attempts):0; const lowTrust=list.filter(item=>Number(item.TrustScore||100)<80).length; const bandOrder=["GDS+","GDS","EXS+","EXS","WTS+","WTS","N"]; const best=list.length?list.map(item=>item.Band).sort((a,b)=>bandOrder.indexOf(a)-bandOrder.indexOf(b))[0]:"--"; el.attemptCount.textContent=attempts; el.classAverage.textContent=attempts?`${avg}%`:"--%"; el.topBand.textContent=best||"--"; el.lowTrustCount.textContent=lowTrust; }
-    function escapeText(value){ return String(value ?? "").replace(/[&<>'"]/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[char])); }
-
-    async function saveResult(){
-      const fullPayload=buildPayload(); const sharePointPayload=buildSharePointPayload(); saveToLeaderboard(fullPayload); renderLeaderboard(); renderShop(); localStorage.setItem("lastMathArenaResult",JSON.stringify(fullPayload));
-      if(!API_URL){ setStatus("Saved locally. Paste the COMPLETE Power Automate HTTP POST URL into API_URL to save to SharePoint."); toast("Saved locally"); return; }
-      try{
-        setStatus("Sending result to SharePoint...");
-        let response;
-        try {
-          response = await fetch(API_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(sharePointPayload)
-          });
-        } catch (networkError) {
-          // Some school/M365 tenants block browser CORS checks. This fallback still sends the request,
-          // but the browser will not let us read the response. Check Power Automate run history after saving.
-          await fetch(API_URL, {
-            method: "POST",
-            mode: "no-cors",
-            body: JSON.stringify(sharePointPayload)
-          });
-          setStatus("Request sent using compatibility mode. Check Power Automate run history and the MathResults list.");
-          toast("Sent to Power Automate");
+    function sortResults(a,b){
+      return (Number(b.TotalXP||b.XP||0)-Number(a.TotalXP||a.XP||0)) ||
+             (Number(b.PlayerLevel||b.Level||0)-Number(a.PlayerLevel||a.Level||0)) ||
+             (Number(b.BestStreak||0)-Number(a.BestStreak||0));
+    }
+    function studentLeaderboardId(row){
+      return `${String(row.Class||"").trim().toLowerCase()}|${String(row.StudentName||row.Title||"Unknown").trim().toLowerCase()}`;
+    }
+    function dedupeLeaderboard(list){
+      const map = new Map();
+      (list || []).forEach(raw => {
+        const row = normaliseLeaderboardRow(raw);
+        const id = studentLeaderboardId(row);
+        const existing = map.get(id);
+        if(!existing){
+          map.set(id, row);
           return;
         }
 
-        if(!response.ok){ const errorText=await response.text(); throw new Error(`Power Automate error ${response.status}: ${errorText}`); }
-        setStatus("Saved to SharePoint successfully. Check your MathResults list and flow run history."); toast("Saved to SharePoint!");
-      } catch(err){ console.error(err); setStatus(`Could not save to SharePoint: ${err.message}`, true); alert("Could not save to SharePoint. See the blue/red status box for details."); }
+        const existingXP = Number(existing.TotalXP || existing.XP || 0);
+        const rowXP = Number(row.TotalXP || row.XP || 0);
+        const keep = rowXP >= existingXP ? row : existing;
+        const other = keep === row ? existing : row;
+
+        keep.TotalXP = Math.max(Number(keep.TotalXP||0), Number(other.TotalXP||0), Number(keep.XP||0), Number(other.XP||0));
+        keep.PlayerLevel = Math.max(Number(keep.PlayerLevel||1), Number(other.PlayerLevel||1), levelFromXP(keep.TotalXP));
+        keep.ArenaRank = rankFromLevel(keep.PlayerLevel);
+        keep.BestStreak = Math.max(Number(keep.BestStreak||0), Number(other.BestStreak||0));
+        keep.Attempts = Math.max(Number(keep.Attempts||0), Number(other.Attempts||0));
+        map.set(id, keep);
+      });
+      return [...map.values()].sort(sortResults);
     }
+    function getLeaderboard(){
+      const raw = JSON.parse(localStorage.getItem("mathArenaNinjaLeaderboard")||"[]");
+      const cleaned = dedupeLeaderboard(raw).slice(0,20);
+      localStorage.setItem("mathArenaNinjaLeaderboard", JSON.stringify(cleaned));
+      return cleaned;
+    }
+    function saveToLeaderboard(payload){
+      if(state.resultSaved) return;
+      const list = getLeaderboard();
+      const id = studentLeaderboardId(payload);
+      const updated = list.filter(row => studentLeaderboardId(row) !== id);
+      updated.push(payload);
+      const cleaned = dedupeLeaderboard(updated).slice(0,20);
+      localStorage.setItem("mathArenaNinjaLeaderboard", JSON.stringify(cleaned));
+      state.resultSaved=true;
+    }
+    function normaliseLeaderboardRow(row){
+      let data = {};
+      if(row && typeof row.Data === "string"){
+        try { data = JSON.parse(row.Data); } catch(err) { data = {}; }
+      }
+      const merged = {...row, ...data};
+      const totalXP=Number(merged.TotalXP || merged.totalXP || merged.XP || 0);
+      const level=Number(merged.PlayerLevel || merged.Level || levelFromXP(totalXP));
+      return {
+        StudentName: merged.StudentName || merged.Title || "Unknown",
+        Class: merged.Class || "",
+        Topic: merged.Topic || "",
+        XP: Number(merged.XP || 0),
+        TotalXP: totalXP,
+        PlayerLevel: level,
+        ArenaRank: merged.ArenaRank || rankFromLevel(level),
+        BestStreak: Number(merged.BestStreak || merged.LifetimeBestStreak || 0),
+        Attempts: Number(merged.Attempts || 0),
+        CompletedAt: merged.CompletedAt || merged.Created || ""
+      };
+    }
+    async function loadLeaderboardFromSharePoint(){
+      if(!LEADERBOARD_API_URL){ renderLeaderboard(undefined,"Local"); return false; }
+      try{
+        const res=await fetch(LEADERBOARD_API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"leaderboard"})});
+        const txt=await res.text(); if(!res.ok) throw new Error(`Leaderboard flow returned ${res.status}`);
+        const data=JSON.parse(txt), rows=Array.isArray(data)?data:(data.value||data.results||[]);
+        const normalised=dedupeLeaderboard(rows).slice(0,20);
+        localStorage.setItem("mathArenaNinjaLeaderboard",JSON.stringify(normalised));
+        renderLeaderboard(normalised,"SharePoint");
+        return true;
+      }catch(err){ console.warn(err); renderLeaderboard(undefined,"Local only"); return false; }
+    }
+    function renderLeaderboard(listOverride, sourceLabel){
+      const list=dedupeLeaderboard(listOverride||getLeaderboard()).sort(sortResults), source=sourceLabel||"Local";
+      el.leaderboardList.innerHTML = `<p class="leaderboard-note">Source: ${escapeText(source)} • Student leaderboard shows XP only, not grades. Each student appears once.</p>` + (list.length ? list.slice(0,8).map((row,i)=>{
+        const level = row.PlayerLevel || levelFromXP(row.TotalXP||row.XP||0);
+        const totalXP = row.TotalXP || row.XP || 0;
+        return `<div class="leader-row"><div class="rank">${i+1}</div><div><strong>${escapeText(row.StudentName)}</strong><br><span class="small" style="color:#d1d5db;">${escapeText(row.Class)} • ${escapeText(row.Topic)} • ${escapeText(row.ArenaRank||rankFromLevel(level))}</span></div><div><strong>Level ${level}</strong><br><span class="small" style="color:#d1d5db;">${totalXP} XP</span></div></div>`;
+      }).join("") : `<p class="leaderboard-note">No XP results yet.</p>`);
+      const p=loadProfile(); el.attemptCount.textContent=p.attempts; el.totalXPMetric.textContent=p.totalXP; el.rankMetric.textContent=rankFromLevel(levelFromXP(p.totalXP)); el.bestStreakMetric.textContent=p.bestStreak;
+    }
+    function renderShop(){
+      const p=loadProfile(), items=[["Double XP Scroll",100,"Double XP for 5 questions."],["Second Chance",150,"Retry one wrong answer."],["Streak Shield",120,"Protects your streak once."],["Shadow Clone",180,"Remove two wrong answers."],["Time Freeze",160,"Freeze timer for 15 seconds."]];
+      const owned=p.inventory.reduce((a,x)=>{a[x]=(a[x]||0)+1;return a;},{});
+      el.shop.innerHTML=`<p class="leaderboard-note">Spend lifetime XP. Available: ${p.totalXP} XP</p>` + items.map(([name,cost,desc])=>`<div class="leader-row"><div>🧩</div><div><strong>${name}</strong><br><span class="small" style="color:#d1d5db;">${desc}<br>Cost: ${cost} XP • Owned: ${owned[name]||0}</span></div><button onclick="buyItem('${name}',${cost})">Buy</button></div>`).join("");
+    }
+    function buyItem(name,cost){
+      const p=loadProfile(); if(p.totalXP<cost) return alert("Not enough lifetime XP yet. Play another mission.");
+      p.totalXP-=cost; p.inventory.push(name); saveProfile(p); toast(`${name} unlocked!`); renderShop(); renderLeaderboard();
+    }
+
+    async function saveResult(isAuto=false){
+      const payload=buildPayload(), sharePointPayload=buildSharePointPayload();
+      saveToLeaderboard(payload); renderLeaderboard(); localStorage.setItem("lastMathArenaNinjaResult",JSON.stringify(payload));
+      if(!API_URL){ setStatus(isAuto?"Auto-saved locally. SharePoint URL is not configured by the teacher.":"Saved locally. SharePoint URL is not configured by the teacher."); return; }
+      setStatus(isAuto?"Auto-saving to SharePoint...":"Sending to SharePoint...");
+      try{
+        const response=await fetch(API_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(sharePointPayload)});
+        const text=await response.text();
+        if(response.ok){ setStatus("Saved to SharePoint successfully.",false,true); await loadLeaderboardFromSharePoint(); return; }
+        console.warn("Normal save failed, trying compatibility.", response.status, text);
+      }catch(e){ console.warn("Normal save blocked, trying compatibility.", e); }
+      try{
+        await fetch(API_URL,{method:"POST",mode:"no-cors",body:JSON.stringify(sharePointPayload)});
+        setStatus("Result sent to Power Automate in compatibility mode. Check SharePoint MathResults to confirm.",false,true);
+        await loadLeaderboardFromSharePoint();
+      }catch(err){
+        setStatus("Saved locally only. SharePoint rejected the request. Ask the teacher to check the flow URL and trigger permissions.",true);
+      }
+    }
+
+
+    function setTeacherStatus(msg, isError=false, target="teacherStatus"){
+      const box = target === "teacherLoginStatus" ? el.teacherLoginStatus : el.teacherStatus;
+      if(!box) return;
+      box.textContent = msg;
+      box.className = "status-box" + (isError ? " error-box" : " success-box");
+      box.classList.remove("hidden");
+    }
+    function openTeacherModal(){
+      el.teacherModal.classList.remove("hidden");
+      el.teacherLoginBox.classList.remove("hidden");
+      el.teacherSettingsBox.classList.add("hidden");
+      el.teacherPasswordInput.value = "";
+      el.teacherPasswordInput.focus();
+    }
+    function closeTeacherModal(){
+      el.teacherModal.classList.add("hidden");
+      el.teacherConfigOutput.classList.add("hidden");
+    }
+    function unlockTeacherView(){
+      const entered = (el.teacherPasswordInput.value || "").trim();
+      if(entered !== TEACHER_PASSWORD){
+        setTeacherStatus("Incorrect password.", true, "teacherLoginStatus");
+        return;
+      }
+      el.teacherLoginBox.classList.add("hidden");
+      el.teacherSettingsBox.classList.remove("hidden");
+      el.teacherSaveUrl.value = API_URL || "";
+      el.teacherLeaderboardUrl.value = LEADERBOARD_API_URL || "";
+      el.teacherPasswordChange.value = "";
+      setTeacherStatus("Teacher View unlocked.", false);
+    }
+    function saveTeacherSettings(){
+      API_URL = (el.teacherSaveUrl.value || "").trim();
+      LEADERBOARD_API_URL = (el.teacherLeaderboardUrl.value || "").trim();
+      localStorage.setItem("mathArenaTeacherSaveUrl", API_URL);
+      localStorage.setItem("mathArenaTeacherLeaderboardUrl", LEADERBOARD_API_URL);
+
+      const newPassword = (el.teacherPasswordChange.value || "").trim();
+      if(newPassword){
+        TEACHER_PASSWORD = newPassword;
+        localStorage.setItem("mathArenaTeacherPassword", TEACHER_PASSWORD);
+      }
+
+      const leaderOk = LEADERBOARD_API_URL.includes("sig=");
+      const saveOk = !API_URL || API_URL.includes("sig=");
+      const message = `Settings saved on this device. Leaderboard URL: ${leaderOk ? "looks complete" : "missing sig= or blank"}. Save URL: ${saveOk ? "ok/blank" : "missing sig="}.`;
+      setTeacherStatus(message, !leaderOk || !saveOk);
+      loadLeaderboardFromSharePoint();
+    }
+    function clearTeacherSettings(){
+      localStorage.removeItem("mathArenaTeacherSaveUrl");
+      localStorage.removeItem("mathArenaTeacherLeaderboardUrl");
+      localStorage.removeItem("mathArenaTeacherPassword");
+      API_URL = (CONFIG.API_URL || "").trim();
+      LEADERBOARD_API_URL = (CONFIG.LEADERBOARD_API_URL || "").trim();
+      TEACHER_PASSWORD = (CONFIG.TEACHER_PASSWORD || "ninjaadmin").trim();
+      el.teacherSaveUrl.value = API_URL;
+      el.teacherLeaderboardUrl.value = LEADERBOARD_API_URL;
+      setTeacherStatus("Device settings cleared. Values reset to config.js.", false);
+      loadLeaderboardFromSharePoint();
+    }
+    function exportConfigText(){
+      const configText = `window.MATH_ARENA_CONFIG = {\n  API_URL: "${API_URL}",\n  LEADERBOARD_API_URL: "${LEADERBOARD_API_URL}",\n  TEACHER_PASSWORD: "${TEACHER_PASSWORD}"\n};`;
+      el.teacherConfigOutput.value = configText;
+      el.teacherConfigOutput.classList.remove("hidden");
+      setTeacherStatus("Copy this text into config.js if you want these settings built into the published app.", false);
+    }
+
 
     document.addEventListener("visibilitychange",()=>{ if(document.hidden && !el.quiz.classList.contains("hidden")) state.tabSwitches++; });
     document.addEventListener("copy",e=>{ if(!el.quiz.classList.contains("hidden")) state.copyAttempts++; e.preventDefault(); });
     document.addEventListener("contextmenu",e=>{ if(!el.quiz.classList.contains("hidden")) state.rightClickAttempts++; e.preventDefault(); });
+
+    if(el.teacherAccess) el.teacherAccess.addEventListener("click",openTeacherModal);
+    if(el.teacherCancel) el.teacherCancel.addEventListener("click",closeTeacherModal);
+    if(el.teacherClose) el.teacherClose.addEventListener("click",closeTeacherModal);
+    if(el.teacherUnlock) el.teacherUnlock.addEventListener("click",unlockTeacherView);
+    if(el.teacherPasswordInput) el.teacherPasswordInput.addEventListener("keydown",(e)=>{ if(e.key==="Enter") unlockTeacherView(); });
+    if(el.teacherSaveSettings) el.teacherSaveSettings.addEventListener("click",saveTeacherSettings);
+    if(el.teacherClearSettings) el.teacherClearSettings.addEventListener("click",clearTeacherSettings);
+    if(el.teacherExportConfig) el.teacherExportConfig.addEventListener("click",exportConfigText);
+    if(el.teacherTestLeaderboard) el.teacherTestLeaderboard.addEventListener("click",async()=>{ saveTeacherSettings(); const ok = await loadLeaderboardFromSharePoint(); setTeacherStatus(ok ? "Leaderboard test successful." : "Leaderboard test failed. Check flow URL, Response body, and CORS headers.", !ok); });
+
     el.start.addEventListener("click",startGame);
-    el.restart.addEventListener("click",()=>{ el.result.classList.add("hidden"); el.setup.classList.remove("hidden"); });
-    el.save.addEventListener("click",saveResult);
-    renderLeaderboard(); renderShop();
+    el.restart.addEventListener("click",()=>{ el.result.classList.add("hidden"); el.setup.classList.remove("hidden"); renderLeaderboard(); renderShop(); });
+    el.save.addEventListener("click",()=>saveResult(false));
+    if(el.refreshLeaderboard) el.refreshLeaderboard.addEventListener("click",()=>loadLeaderboardFromSharePoint());
+    warnIfOpenedFromZip(); renderLeaderboard(); renderShop(); loadLeaderboardFromSharePoint();
   </script>
 </body>
 </html>
